@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Mode: Putih / Gading, Teks Gelap, Zamrud Tua + Emas Lembut */
+  --bg-primary: #fdfcf8;
+  --bg-secondary: #f5f3ec;
+  --bg-card: #ffffff;
+  --bg-elevated: #ffffff;
+
+  --text-primary: #14221c;
+  --text-secondary: #43574e;
+  --text-muted: #64786f;
+
+  --accent-primary: #065f46;
+  --accent-primary-hover: #044e3a;
+  --accent-primary-foreground: #ffffff;
+
+  --accent-gold: #b47b2b;
+  --accent-gold-soft: #f5ecd7;
+
+  --border-subtle: #e4e0d5;
+  --border-strong: #c8c2b2;
+
+  --status-danger: #b91c1c;
+  --status-danger-bg: #fef2f2;
+  --status-success: #047857;
+  --status-success-bg: #ecfdf5;
+}
+
+.dark {
+  /* Dark Mode: Hijau/Biru Gelap Kehitaman (bukan hitam pekat), Teks Terang */
+  --bg-primary: #0b1412;
+  --bg-secondary: #111d1a;
+  --bg-card: #152420;
+  --bg-elevated: #1a2d28;
+
+  --text-primary: #f1f5f3;
+  --text-secondary: #b6c7bf;
+  --text-muted: #849a90;
+
+  --accent-primary: #10b981;
+  --accent-primary-hover: #34d399;
+  --accent-primary-foreground: #052e22;
+
+  --accent-gold: #e0a94f;
+  --accent-gold-soft: #2b2415;
+
+  --border-subtle: #21352f;
+  --border-strong: #324f46;
+
+  --status-danger: #f87171;
+  --status-danger-bg: #3b1518;
+  --status-success: #34d399;
+  --status-success-bg: #0d2e23;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+}

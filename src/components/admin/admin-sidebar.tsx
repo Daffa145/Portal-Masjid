@@ -1,0 +1,113 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  LayoutDashboard,
+  ShieldCheck,
+  Settings,
+  Image as ImageIcon,
+  ExternalLink,
+} from "lucide-react";
+import { SiteLogo } from "@/components/logo/site-logo";
+import { SiteLogoRecord } from "@/lib/logos/resolve";
+import { PERMISSIONS } from "@/lib/auth/permissions";
+
+interface AdminSidebarProps {
+  mosqueName: string;
+  logos: SiteLogoRecord[];
+  permissions: string[];
+}
+
+interface NavItem {
+  label: string;
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  requiredPermission?: string;
+}
+
+const ADMIN_NAV_ITEMS: NavItem[] = [
+  {
+    label: "Dashboard",
+    href: "/admin",
+    icon: LayoutDashboard,
+  },
+  {
+    label: "Identitas Situs",
+    href: "/admin/settings",
+    icon: Settings,
+    requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
+  },
+  {
+    label: "Pengaturan Logo",
+    href: "/admin/settings/logos",
+    icon: ImageIcon,
+    requiredPermission: PERMISSIONS.LOGOS_MANAGE,
+  },
+  {
+    label: "Role & Hak Akses",
+    href: "/admin/rbac",
+    icon: ShieldCheck,
+    requiredPermission: PERMISSIONS.RBAC_MANAGE,
+  },
+];
+
+export function AdminSidebar({ mosqueName, logos, permissions }: AdminSidebarProps) {
+  const pathname = usePathname();
+  const permSet = new Set(permissions);
+
+  const visibleItems = ADMIN_NAV_ITEMS.filter(
+    (item) => !item.requiredPermission || permSet.has(item.requiredPermission)
+  );
+
+  return (
+    <aside className="flex w-64 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-card)]">
+      <div className="flex h-16 items-center border-b border-[var(--border-subtle)] px-5">
+        <Link href="/admin">
+          <SiteLogo
+            slot="sidebar_admin"
+            logos={logos}
+            mosqueName={mosqueName}
+            imgClassName="h-8 w-auto object-contain"
+          />
+        </Link>
+      </div>
+
+      <nav className="flex-1 space-y-1 p-3" aria-label="Menu Admin">
+        {visibleItems.map((item) => {
+          const isActive =
+            item.href === "/admin"
+              ? pathname === "/admin"
+              : pathname.startsWith(item.href);
+          const Icon = item.icon;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                isActive
+                  ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"
+                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="border-t border-[var(--border-subtle)] p-3">
+        <Link
+          href="/"
+          target="_blank"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+          <span>Lihat Website Publik</span>
+        </Link>
+      </div>
+    </aside>
+  );
+}

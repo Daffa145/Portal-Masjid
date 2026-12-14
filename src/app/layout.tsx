@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
+import "./globals.css";
+import { ThemeProvider } from "@/components/theme/theme-provider";
+import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
+import { resolveLogoWithFallback } from "@/lib/logos/resolve";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  display: "swap",
+});
+
+export async function generateMetadata(): Promise<Metadata> {
+  const [settings, logos] = await Promise.all([getSiteSettings(), getAllSiteLogos()]);
+  const favicon = resolveLogoWithFallback(logos, "favicon", "light");
+  const appIcon = resolveLogoWithFallback(logos, "app_icon", "light");
+  const ogImage = resolveLogoWithFallback(logos, "og_image", "light");
+
+  return {
+    title: {
+      default: settings.mosque_name,
+      template: `%s | ${settings.mosque_name}`,
+    },
+    description: settings.tagline,
+    icons: {
+      icon: favicon?.public_url ? [{ url: favicon.public_url }] : undefined,
+      apple: appIcon?.public_url ? [{ url: appIcon.public_url }] : undefined,
+    },
+    openGraph: {
+      title: settings.mosque_name,
+      description: settings.tagline,
+      type: "website",
+      images: ogImage?.public_url ? [{ url: ogImage.public_url }] : undefined,
+    },
+  };
+}
+
+const themeInitScript = `
+(function() {
+  try {
+    var stored = localStorage.getItem('portal-masjid-theme');
+    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var isDark = stored === 'dark' || ((!stored || stored === 'system') && prefersDark);
+    if (isDark) document.documentElement.classList.add('dark');
+  } catch (e) {}
+})();
+`;
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
+  return (
+    <html lang="id" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className={jakarta.className}>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}
