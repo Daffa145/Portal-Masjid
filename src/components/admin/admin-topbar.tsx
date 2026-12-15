@@ -1,18 +1,31 @@
 "use client";
 
-import { LogOut } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { logoutAction } from "@/app/login/actions";
 
 interface AdminTopbarProps {
   userEmail: string;
+  onMenuClick?: () => void;
 }
 
-export function AdminTopbar({ userEmail }: AdminTopbarProps) {
+export function AdminTopbar({ userEmail, onMenuClick }: AdminTopbarProps) {
   return (
-    <header className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-6">
-      <div className="text-sm font-medium text-[var(--text-secondary)]">
-        Portal Pengurus Masjid
+    <header className="flex h-16 items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 sm:px-6">
+      <div className="flex items-center gap-3">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Buka menu navigasi"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] lg:hidden"
+          >
+            <Menu className="h-4 w-4" />
+          </button>
+        )}
+        <div className="text-sm font-medium text-[var(--text-secondary)]">
+          Portal Pengurus Masjid
+        </div>
       </div>
 
       <div className="flex items-center gap-3">

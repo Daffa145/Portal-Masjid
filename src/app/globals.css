@@ -1,6 +1,8 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
+  color-scheme: light;
   /* Light Mode: Putih / Gading, Teks Gelap, Zamrud Tua + Emas Lembut */
   --bg-primary: #fdfcf8;
   --bg-secondary: #f5f3ec;
@@ -28,6 +30,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   /* Dark Mode: Hijau/Biru Gelap Kehitaman (bukan hitam pekat), Teks Terang */
   --bg-primary: #0b1412;
   --bg-secondary: #111d1a;
@@ -67,4 +70,23 @@
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
   }
+}
+
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }

@@ -12,34 +12,20 @@ export default async function AdminLogosPage() {
   }
 
   const logos = await getAllSiteLogos();
+  const mainSlot = LOGO_SLOTS.find((s) => s.key === "header") ?? LOGO_SLOTS[0];
+  const existing = logos.find((l) => l.slot_key === mainSlot.key && l.variant === "light");
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-lg space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[var(--text-primary)]">Pengaturan Logo</h1>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Setiap penempatan logo memiliki slot tersendiri. Varian dark yang kosong otomatis
-          menggunakan varian light, dan slot kosong menggunakan logo header.
+          Unggah satu logo utama masjid. Logo ini akan otomatis digunakan di seluruh halaman
+          publik dan portal admin.
         </p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {LOGO_SLOTS.flatMap((slot) =>
-          slot.variants.map((variant) => {
-            const existing = logos.find(
-              (l) => l.slot_key === slot.key && l.variant === variant
-            );
-            return (
-              <LogoSlotCard
-                key={`${slot.key}-${variant}`}
-                slot={slot}
-                variant={variant}
-                existing={existing}
-              />
-            );
-          })
-        )}
-      </div>
+      <LogoSlotCard slot={mainSlot} variant="light" existing={existing} />
     </div>
   );
 }

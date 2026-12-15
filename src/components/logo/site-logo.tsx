@@ -7,6 +7,7 @@ interface SiteLogoProps {
   slot: string;
   logos: SiteLogoRecord[];
   mosqueName?: string;
+  showText?: boolean;
   className?: string;
   imgClassName?: string;
 }
@@ -19,6 +20,7 @@ export function SiteLogo({
   slot,
   logos,
   mosqueName = "Portal Masjid",
+  showText = true,
   className = "",
   imgClassName = "h-9 w-auto object-contain",
 }: SiteLogoProps) {
@@ -34,15 +36,17 @@ export function SiteLogo({
         >
           {mosqueName.slice(0, 1).toUpperCase()}
         </span>
-        <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
-          {mosqueName}
-        </span>
+        {showText && (
+          <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+            {mosqueName}
+          </span>
+        )}
       </span>
     );
   }
 
   return (
-    <span className={`inline-flex items-center ${className}`}>
+    <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <img
         src={logo.public_url}
         alt={logo.alt_text || mosqueName}
@@ -50,6 +54,11 @@ export function SiteLogo({
         height={logo.height ?? undefined}
         className={imgClassName}
       />
+      {showText && (
+        <span className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+          {mosqueName}
+        </span>
+      )}
     </span>
   );
 }

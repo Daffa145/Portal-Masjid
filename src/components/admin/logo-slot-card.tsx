@@ -66,7 +66,7 @@ export function LogoSlotCard({ slot, variant, existing }: LogoSlotCardProps) {
   };
 
   return (
-    <div className="flex flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+    <div className="flex h-full flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>
@@ -99,6 +99,11 @@ export function LogoSlotCard({ slot, variant, existing }: LogoSlotCardProps) {
         <div className="text-xs text-[var(--text-secondary)]">
           Rekomendasi: <span className="font-medium">{slot.recommendedSize}</span> &bull;{" "}
           {slot.aspectRatioLabel}
+        </div>
+
+        <div className="rounded-lg border border-[var(--status-danger)]/25 bg-[var(--status-danger-bg)] px-3 py-2 text-xs font-medium text-[var(--status-danger)]">
+          Perhatian: Maksimal ukuran file{" "}
+          {(slot.maxFileSizeBytes / (1024 * 1024)).toFixed(0)} MB (PNG, JPG, WebP, atau SVG).
         </div>
 
         <div>

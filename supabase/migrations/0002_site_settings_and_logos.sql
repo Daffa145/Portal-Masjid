@@ -16,7 +16,7 @@ CREATE TABLE IF NOT EXISTS public.site_settings (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-INSERT INTO public.site_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+INSERT INTO public.site_settings (/*  */id) VALUES (1) ON CONFLICT (id) DO NOTHING;
 
 -- 2. Tabel site_logos
 CREATE TABLE IF NOT EXISTS public.site_logos (

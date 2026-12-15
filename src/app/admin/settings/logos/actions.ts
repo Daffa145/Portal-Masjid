@@ -52,7 +52,7 @@ export async function uploadLogoAction(formData: FormData): Promise<{ error?: st
 
   const supabase = await createClient();
 
-  // Hapus file lama jika ada
+  // Hapus file lama di Supabase Storage jika ada
   const { data: existing } = await supabase
     .from("site_logos")
     .select("file_path")

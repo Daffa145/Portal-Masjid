@@ -21,8 +21,8 @@ function applySecurityHeaders(response: NextResponse, pathname: string): NextRes
     "default-src 'self'",
     "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${supabaseUrl}`,
-    `connect-src 'self' ${supabaseUrl}`,
+    `img-src 'self' data: blob: ${supabaseUrl} https://*.tile.openstreetmap.org https://unpkg.com`,
+    `connect-src 'self' ${supabaseUrl} https://nominatim.openstreetmap.org`,
     "font-src 'self' data:",
     "frame-ancestors 'none'",
   ].join("; ");
@@ -33,6 +33,17 @@ function applySecurityHeaders(response: NextResponse, pathname: string): NextRes
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const host = request.headers.get("host") ?? "";
+  const isBackportal = host.startsWith("backportal.");
+
+  // Di domain publik utama, sembunyikan /login dan /admin
+  if (!isBackportal && (pathname.startsWith("/login") || pathname.startsWith("/admin"))) {
+    return applySecurityHeaders(
+      NextResponse.redirect(new URL("/", request.url)),
+      pathname
+    );
+  }
+
   let response = NextResponse.next({ request });
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -78,6 +89,29 @@ export async function proxy(request: NextRequest) {
       NextResponse.redirect(new URL("/admin", request.url)),
       pathname
     );
+  }
+
+  // Blokir akses langsung lewat URL jika menu navbar publik dinonaktifkan
+  const navRouteMap: Array<[string, string]> = [
+    ["/profil", "profil"],
+    ["/galeri", "galeri"],
+    ["/laporan-keuangan", "keuangan"],
+    ["/berita", "berita"],
+  ];
+  const matchedNav = navRouteMap.find(([prefix]) => pathname.startsWith(prefix));
+  if (matchedNav) {
+    const { data: navItem } = await supabase
+      .from("site_nav_items")
+      .select("is_active")
+      .eq("key", matchedNav[1])
+      .single();
+
+    if (navItem && navItem.is_active === false) {
+      return applySecurityHeaders(
+        NextResponse.redirect(new URL("/", request.url)),
+        pathname
+      );
+    }
   }
 
   return applySecurityHeaders(response, pathname);

@@ -152,6 +152,18 @@ export const LOGO_SLOTS: LogoSlotDefinition[] = [
     variants: ["default"],
     fallbackSlot: "header",
   },
+  {
+    key: "hero_bg",
+    label: "Background Hero Landing Page",
+    usageLocation: "Latar belakang bagian atas (Hero) website publik",
+    aspectRatioLabel: "Landscape lebar (16:9)",
+    recommendedSize: "1920×1080 px",
+    minWidth: 640,
+    minHeight: 300,
+    maxFileSizeBytes: 4 * 1024 * 1024,
+    allowedTypes: ["image/png", "image/jpeg", "image/webp"],
+    variants: ["default"],
+  },
 ];
 
 export const LOGO_SLOT_MAP = new Map<string, LogoSlotDefinition>(

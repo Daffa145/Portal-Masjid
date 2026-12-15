@@ -1,20 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
+import { PERMISSIONS, type PermissionCode } from "./constants";
 
-export const PERMISSIONS = {
-  POSTS_CREATE: "posts.create",
-  POSTS_PUBLISH: "posts.publish",
-  ANNOUNCEMENTS_MANAGE: "announcements.manage",
-  EVENTS_MANAGE: "events.manage",
-  GALLERY_MANAGE: "gallery.manage",
-  DONATION_MANAGE: "donation.manage",
-  LOGOS_MANAGE: "logos.manage",
-  SETTINGS_MANAGE: "settings.manage",
-  PRAYER_MANAGE: "prayer.manage",
-  USERS_MANAGE: "users.manage",
-  RBAC_MANAGE: "rbac.manage",
-} as const;
-
-export type PermissionCode = (typeof PERMISSIONS)[keyof typeof PERMISSIONS] | (string & {});
+export { PERMISSIONS, type PermissionCode };
 
 export class PermissionError extends Error {
   public readonly statusCode: number;

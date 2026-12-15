@@ -6,24 +6,27 @@ import {
   LayoutDashboard,
   ShieldCheck,
   Settings,
-  Image as ImageIcon,
   ExternalLink,
+  Wallet,
+  PanelTop,
 } from "lucide-react";
 import { SiteLogo } from "@/components/logo/site-logo";
 import { SiteLogoRecord } from "@/lib/logos/resolve";
-import { PERMISSIONS } from "@/lib/auth/permissions";
+import { PERMISSIONS } from "@/lib/auth/constants";
 
 interface AdminSidebarProps {
   mosqueName: string;
   logos: SiteLogoRecord[];
   permissions: string[];
+  className?: string;
+  onNavigate?: () => void;
 }
 
 interface NavItem {
   label: string;
   href: string;
   icon: React.ComponentType<{ className?: string }>;
-  requiredPermission?: string;
+  requiredPermission?: string | string[];
 }
 
 const ADMIN_NAV_ITEMS: NavItem[] = [
@@ -33,16 +36,29 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     icon: LayoutDashboard,
   },
   {
-    label: "Identitas Situs",
+    label: "Pengaturan Situs",
     href: "/admin/settings",
     icon: Settings,
+    requiredPermission: [
+      PERMISSIONS.SETTINGS_MANAGE,
+      PERMISSIONS.LOGOS_MANAGE,
+      PERMISSIONS.POSTS_CREATE,
+      PERMISSIONS.ANNOUNCEMENTS_MANAGE,
+      PERMISSIONS.EVENTS_MANAGE,
+      PERMISSIONS.GALLERY_MANAGE,
+    ],
+  },
+  {
+    label: "Menu Navbar",
+    href: "/admin/navbar",
+    icon: PanelTop,
     requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
   },
   {
-    label: "Pengaturan Logo",
-    href: "/admin/settings/logos",
-    icon: ImageIcon,
-    requiredPermission: PERMISSIONS.LOGOS_MANAGE,
+    label: "Keuangan",
+    href: "/admin/keuangan",
+    icon: Wallet,
+    requiredPermission: PERMISSIONS.FINANCE_VIEW,
   },
   {
     label: "Role & Hak Akses",
@@ -52,16 +68,28 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   },
 ];
 
-export function AdminSidebar({ mosqueName, logos, permissions }: AdminSidebarProps) {
+export function AdminSidebar({
+  mosqueName,
+  logos,
+  permissions,
+  className = "",
+  onNavigate,
+}: AdminSidebarProps) {
   const pathname = usePathname();
   const permSet = new Set(permissions);
 
-  const visibleItems = ADMIN_NAV_ITEMS.filter(
-    (item) => !item.requiredPermission || permSet.has(item.requiredPermission)
-  );
+  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => {
+    if (!item.requiredPermission) return true;
+    const reqs = Array.isArray(item.requiredPermission)
+      ? item.requiredPermission
+      : [item.requiredPermission];
+    return reqs.some((perm) => permSet.has(perm));
+  });
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-card)]">
+    <aside
+      className={`flex w-60 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-card)] ${className}`}
+    >
       <div className="flex h-16 items-center border-b border-[var(--border-subtle)] px-5">
         <Link href="/admin">
           <SiteLogo
@@ -76,15 +104,17 @@ export function AdminSidebar({ mosqueName, logos, permissions }: AdminSidebarPro
       <nav className="flex-1 space-y-1 p-3" aria-label="Menu Admin">
         {visibleItems.map((item) => {
           const isActive =
-            item.href === "/admin"
-              ? pathname === "/admin"
-              : pathname.startsWith(item.href);
+            pathname === item.href ||
+            (item.href !== "/admin" &&
+              item.href !== "/admin/settings" &&
+              pathname.startsWith(`${item.href}/`));
           const Icon = item.icon;
 
           return (
             <Link
               key={item.href}
               href={item.href}
+              onClick={onNavigate}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"

@@ -17,6 +17,10 @@ export async function updateSiteSettingsAction(
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const whatsapp = String(formData.get("whatsapp") ?? "").trim();
+  const rawLat = String(formData.get("latitude") ?? "").trim();
+  const rawLng = String(formData.get("longitude") ?? "").trim();
+  const latitude = rawLat !== "" && Number.isFinite(Number(rawLat)) ? Number(rawLat) : null;
+  const longitude = rawLng !== "" && Number.isFinite(Number(rawLng)) ? Number(rawLng) : null;
   const instagram = String(formData.get("instagram") ?? "").trim();
   const youtube = String(formData.get("youtube") ?? "").trim();
   const facebook = String(formData.get("facebook") ?? "").trim();
@@ -35,6 +39,8 @@ export async function updateSiteSettingsAction(
       phone,
       email,
       whatsapp,
+      latitude,
+      longitude,
       social_links: { instagram, youtube, facebook },
       updated_by: userId,
       updated_at: new Date().toISOString(),
