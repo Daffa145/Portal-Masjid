@@ -1,0 +1,47 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+export interface FeedbackActionResult {
+  ok?: boolean;
+  error?: string;
+  item?: {
+    id: string;
+    name: string;
+    message: string;
+    created_at: string;
+  };
+}
+
+export async function submitFeedbackAction(
+  _prevState: FeedbackActionResult | null,
+  formData: FormData
+): Promise<FeedbackActionResult> {
+  const name = String(formData.get("name") ?? "").trim();
+  const message = String(formData.get("message") ?? "").trim();
+
+  if (name.length < 2 || name.length > 50) {
+    return { error: "Nama harus diisi (2–50 karakter)." };
+  }
+  if (message.length < 5 || message.length > 300) {
+    return { error: "Kritik atau saran harus diisi (5–300 karakter)." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("feedbacks")
+    .insert({ name, message })
+    .select("id, name, message, created_at")
+    .single();
+
+  if (error || !data) {
+    return { error: "Gagal mengirim masukan. Silakan coba lagi." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/kontak");
+  revalidatePath("/admin/feedback");
+
+  return { ok: true, item: data };
+}

@@ -76,18 +76,22 @@ export default async function PublicProfilePage() {
             <div className="space-y-0">
               {/* Level 1: Ketua / Pimpinan Utama */}
               <div className="flex flex-col items-center">
-                <div className="w-full max-w-xs rounded-2xl border-2 border-[var(--accent-gold)]/70 bg-[var(--bg-card)] p-5 text-center shadow-sm">
-                  <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[var(--accent-primary)] text-base font-bold text-[var(--accent-primary-foreground)]">
+                <div className="flex w-full items-center gap-3.5 rounded-2xl border-2 border-[var(--accent-gold)]/70 bg-[var(--bg-card)] p-4 text-left shadow-sm md:max-w-xs md:flex-col md:p-5 md:text-center">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)] text-base font-bold text-[var(--accent-primary-foreground)] md:mx-auto md:h-12 md:w-12">
                     {board[0].name.slice(0, 1).toUpperCase()}
                   </span>
-                  <div className="mt-3 font-bold text-[var(--text-primary)]">{board[0].name}</div>
-                  <div className="mt-0.5 text-xs font-semibold text-[var(--accent-gold)]">
-                    {board[0].position}
+                  <div className="min-w-0">
+                    <div className="font-bold text-[var(--text-primary)] md:mt-3">
+                      {board[0].name}
+                    </div>
+                    <div className="mt-0.5 text-xs font-semibold text-[var(--accent-gold)]">
+                      {board[0].position}
+                    </div>
                   </div>
                 </div>
 
                 {board.length > 1 && (
-                  <div aria-hidden="true" className="h-8 w-px bg-[var(--border-strong)]" />
+                  <div aria-hidden="true" className="h-5 w-px bg-[var(--border-strong)] md:h-8" />
                 )}
               </div>
 
@@ -99,18 +103,20 @@ export default async function PublicProfilePage() {
                       aria-hidden="true"
                       className="mx-auto hidden h-px w-2/3 bg-[var(--border-strong)] md:block"
                     />
-                    <div className="grid gap-4 pt-0 md:grid-cols-3 md:pt-4">
+                    <div className="grid gap-3 pt-0 sm:grid-cols-2 md:grid-cols-3 md:gap-4 md:pt-4">
                       {board.slice(1, 4).map((m) => (
                         <div key={m.id} className="flex flex-col items-center">
-                          <div className="w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-center shadow-xs transition-all hover:border-[var(--accent-primary)]/50">
-                            <span className="mx-auto inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--accent-primary)]/15 text-sm font-bold text-[var(--accent-primary)]">
+                          <div className="flex w-full items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5 text-left shadow-xs transition-all hover:border-[var(--accent-primary)]/50 md:block md:p-4 md:text-center">
+                            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)]/15 text-sm font-bold text-[var(--accent-primary)] md:mx-auto">
                               {m.name.slice(0, 1).toUpperCase()}
                             </span>
-                            <div className="mt-2.5 text-sm font-semibold text-[var(--text-primary)]">
-                              {m.name}
-                            </div>
-                            <div className="mt-0.5 text-xs font-medium text-[var(--accent-gold)]">
-                              {m.position}
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-[var(--text-primary)] md:mt-2.5">
+                                {m.name}
+                              </div>
+                              <div className="mt-0.5 text-xs font-medium text-[var(--accent-gold)]">
+                                {m.position}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -119,7 +125,7 @@ export default async function PublicProfilePage() {
                   </div>
 
                   {board.length > 4 && (
-                    <div aria-hidden="true" className="h-8 w-px bg-[var(--border-strong)]" />
+                    <div aria-hidden="true" className="h-5 w-px bg-[var(--border-strong)] md:h-8" />
                   )}
                 </div>
               )}
@@ -131,20 +137,22 @@ export default async function PublicProfilePage() {
                     aria-hidden="true"
                     className="mx-auto mb-4 hidden h-px w-3/4 bg-[var(--border-strong)] md:block"
                   />
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
                     {board.slice(4).map((m) => (
                       <div
                         key={m.id}
-                        className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 text-center shadow-xs transition-all hover:border-[var(--accent-gold)]/60"
+                        className="flex items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3.5 text-left shadow-xs transition-all hover:border-[var(--accent-gold)]/60 md:block md:p-4 md:text-center"
                       >
-                        <span className="mx-auto inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-xs font-bold text-[var(--accent-primary)]">
+                        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--bg-secondary)] text-xs font-bold text-[var(--accent-primary)] md:mx-auto">
                           {m.name.slice(0, 1).toUpperCase()}
                         </span>
-                        <div className="mt-2 text-sm font-semibold text-[var(--text-primary)]">
-                          {m.name}
-                        </div>
-                        <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
-                          {m.position}
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[var(--text-primary)] md:mt-2">
+                            {m.name}
+                          </div>
+                          <div className="mt-0.5 text-xs text-[var(--text-secondary)]">
+                            {m.position}
+                          </div>
                         </div>
                       </div>
                     ))}

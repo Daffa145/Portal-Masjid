@@ -4,18 +4,21 @@ import {
   CalendarDays,
   Clock,
   Images,
-  Mail,
   MapPin,
   Megaphone,
   Newspaper,
-  Phone,
   Users,
 } from "lucide-react";
+import { AnnouncementsCarousel } from "@/components/public/announcements-carousel";
 import { AnnouncementTicker } from "@/components/public/announcement-ticker";
 import { DonationSection } from "@/components/public/donation-section";
 import { EventsCarousel } from "@/components/public/events-carousel";
+import { PostsCarousel } from "@/components/public/posts-carousel";
+import { PrayerTimesSection } from "@/components/public/prayer-times-section";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
+import { WelcomeModal } from "@/components/public/welcome-modal";
 import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
+import { getPrayerSchedule } from "@/lib/prayer/schedule";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
@@ -23,7 +26,7 @@ export default async function HomePage() {
   const heroBgUrl = logos.find((l) => l.slot_key === "hero_bg")?.public_url;
   const supabase = await createClient();
 
-  const [announcementsRes, eventsRes, postsRes, donationAccountsRes, donationQrisRes] = await Promise.all([
+  const [announcementsRes, eventsRes, postsRes, donationAccountsRes, donationQrisRes, prayerSchedule, welcomePostRes] = await Promise.all([
     supabase
       .from("announcements")
       .select("id, title, content, ticker_duration, starts_at, ends_at, created_at")
@@ -38,10 +41,10 @@ export default async function HomePage() {
       .limit(6),
     supabase
       .from("posts")
-      .select("id, title, slug, excerpt, cover_url, published_at")
+      .select("id, title, slug, category, excerpt, cover_url, published_at")
       .eq("status", "published")
       .order("published_at", { ascending: false })
-      .limit(3),
+      .limit(6),
     supabase
       .from("donation_accounts")
       .select("id, bank_name, account_number, account_holder, note")
@@ -53,6 +56,15 @@ export default async function HomePage() {
       .select("id, title, image_url, note")
       .eq("is_active", true)
       .order("created_at", { ascending: true }),
+    getPrayerSchedule(settings.latitude, settings.longitude),
+    supabase
+      .from("posts")
+      .select("id, title, slug, category, excerpt, content, cover_url, published_at")
+      .eq("status", "published")
+      .eq("is_welcome_modal", true)
+      .order("published_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const todayJakarta = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -75,12 +87,13 @@ export default async function HomePage() {
 
   return (
     <div className="relative overflow-x-clip">
+      <WelcomeModal post={welcomePostRes.data ?? null} />
       <AnnouncementTicker announcements={announcements} />
       {/* Hero Section: Adaptif Light / Dark & Background Image */}
       <section
         className={`relative border-b border-[var(--border-subtle)] ${
           heroBgUrl
-            ? "bg-[#064e3b] text-white"
+            ? "bg-neutral-900 text-white"
             : "bg-[var(--bg-secondary)] text-[var(--text-primary)] dark:bg-gradient-to-b dark:from-[#0b1f1a] dark:via-[#0e2922] dark:to-[#0b1412] dark:text-white"
         }`}
       >
@@ -93,7 +106,7 @@ export default async function HomePage() {
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#064e3b]/80 via-[#065f46]/75 to-[#044e3a]/90 dark:from-[#0b1412]/80 dark:via-[#0b1412]/75 dark:to-[#0b1412]/90"
+              className="pointer-events-none absolute inset-0 bg-gradient-to-b from-neutral-950/60 via-neutral-900/45 to-neutral-950/75 dark:from-[#0b1412]/80 dark:via-[#0b1412]/70 dark:to-[#0b1412]/90"
             />
           </>
         )}
@@ -172,10 +185,10 @@ export default async function HomePage() {
 
       {/* Quick Navigation Cards */}
       <ScrollReveal className="relative z-10 mx-auto -mt-8 max-w-6xl px-4 sm:px-6">
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div className="flex flex-nowrap gap-3 overflow-x-auto pb-1 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:grid lg:grid-cols-4 lg:gap-4 lg:overflow-visible lg:pb-0">
           <Link
             href="/profil"
-            className="group flex items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md"
+            className="group flex min-w-[205px] shrink-0 snap-start items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md lg:min-w-0"
           >
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
               <Users className="h-5 w-5" />
@@ -188,7 +201,7 @@ export default async function HomePage() {
 
           <Link
             href="/#kegiatan"
-            className="group flex items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md"
+            className="group flex min-w-[205px] shrink-0 snap-start items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md lg:min-w-0"
           >
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
               <Clock className="h-5 w-5" />
@@ -201,7 +214,7 @@ export default async function HomePage() {
 
           <Link
             href="/galeri"
-            className="group flex items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md"
+            className="group flex min-w-[205px] shrink-0 snap-start items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md lg:min-w-0"
           >
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
               <Images className="h-5 w-5" />
@@ -213,8 +226,8 @@ export default async function HomePage() {
           </Link>
 
           <Link
-            href="/#kontak"
-            className="group flex items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md"
+            href="/kontak"
+            className="group flex min-w-[205px] shrink-0 snap-start items-center gap-3.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-sm transition-all hover:-translate-y-0.5 hover:border-[var(--accent-gold)]/60 hover:shadow-md lg:min-w-0"
           >
             <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
               <MapPin className="h-5 w-5" />
@@ -225,6 +238,10 @@ export default async function HomePage() {
             </div>
           </Link>
         </div>
+      </ScrollReveal>
+
+      <ScrollReveal>
+        <PrayerTimesSection schedule={prayerSchedule} mosqueName={settings.mosque_name} />
       </ScrollReveal>
 
       <div className="mx-auto max-w-6xl space-y-20 px-4 py-16 sm:px-6 sm:py-20">
@@ -248,32 +265,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className={`grid gap-5 ${announcementGridCols}`}>
-              {announcements.map((a) => (
-                <div
-                  key={a.id}
-                  className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-xs transition-all hover:border-[var(--accent-gold)]/50 hover:shadow-sm"
-                >
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-y-0 left-0 w-1 bg-[var(--accent-gold)]"
-                  />
-                  <div className="text-xs font-medium text-[var(--ttaext-muted)]">
-                    {new Date(a.created_at).toLocaleDateString("id-ID", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </div>
-                  <h3 className="mt-1.5 text-base font-semibold text-[var(--text-primary)]">
-                    {a.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                    {a.content}
-                  </p>
-                </div>
-              ))}
-            </div>
+            <AnnouncementsCarousel announcements={announcements} />
           </section>
           </ScrollReveal>
         )}
@@ -308,77 +300,31 @@ export default async function HomePage() {
         {/* Berita & Artikel */}
         <ScrollReveal delayMs={80}>
         <section id="berita" className="space-y-6">
-          <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] pb-4">
-            <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
-              <Newspaper className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                Berita &amp; Artikel
-              </h2>
-              <p className="text-sm text-[var(--text-muted)]">
-                Kabar terkini dan tulisan seputar keumatan
-              </p>
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
+                <Newspaper className="h-5 w-5" />
+              </span>
+              <div>
+                <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                  Berita &amp; Artikel
+                </h2>
+                <p className="text-sm text-[var(--text-muted)]">
+                  Kabar terkini dan tulisan seputar keumatan
+                </p>
+              </div>
             </div>
+            <Link
+              href="/berita"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+            >
+              <span>Lihat Semua</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
           </div>
 
           {posts.length > 0 ? (
-            <div className="grid gap-6 md:grid-cols-3">
-              {posts.map((post) => (
-                <Link
-                  key={post.id}
-                  href={`/berita/${post.slug}`}
-                  className="group flex flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-xs transition-all hover:-translate-y-0.5 hover:border-[var(--accent-primary)] hover:shadow-md"
-                >
-                  <div>
-                    <div className="relative h-48 w-full overflow-hidden bg-[var(--bg-secondary)]">
-                      {post.cover_url ? (
-                        <img
-                          src={post.cover_url}
-                          alt={post.title}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center text-xs text-[var(--text-muted)]">
-                          Tidak ada gambar
-                        </div>
-                      )}
-                      <span className="absolute left-3 top-3 rounded-full bg-[var(--accent-primary)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary-foreground)] shadow-xs">
-                        Artikel
-                      </span>
-                    </div>
-
-                    <div className="p-5 pb-0">
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)]">
-                        <span>Admin Masjid</span>
-                        {post.published_at && (
-                          <span>
-                            &bull;{" "}
-                            {new Date(post.published_at).toLocaleDateString("id-ID", {
-                              day: "2-digit",
-                              month: "short",
-                              year: "numeric",
-                            })}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="mt-2.5 line-clamp-2 text-base font-bold text-[var(--text-primary)] transition-colors group-hover:text-[var(--accent-primary)]">
-                        {post.title}
-                      </h3>
-                      {post.excerpt && (
-                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                          {post.excerpt}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                  <div className="mt-4 inline-flex items-center gap-1.5 px-5 pb-5 text-xs font-semibold text-[var(--accent-primary)]">
-                    <span>Baca Selengkapnya</span>
-                    <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </div>
-                </Link>
-              ))}
-            </div>
+            <PostsCarousel posts={posts} />
           ) : (
             <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-secondary)]/40 p-10 text-center text-sm text-[var(--text-muted)]">
               Belum ada berita yang diterbitkan.
@@ -392,60 +338,6 @@ export default async function HomePage() {
             accounts={donationAccountsRes.data ?? []}
             qris={donationQrisRes.data ?? []}
           />
-        </ScrollReveal>
-
-        {/* Kontak & Lokasi */}
-        <ScrollReveal delayMs={80}>
-        <section
-          id="kontak"
-          className="rounded-3xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-8 shadow-xs sm:p-10"
-        >
-          <div className="grid gap-8 md:grid-cols-2 md:items-center">
-            <div className="space-y-3">
-              <span className="inline-block rounded-full bg-[var(--accent-gold-soft)] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
-                Hubungi Kami
-              </span>
-              <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                Sekretariat {settings.mosque_name}
-              </h2>
-              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
-                Silakan hubungi pengurus masjid untuk informasi kegiatan, layanan umat, atau
-                keperluan jamaah lainnya.
-              </p>
-            </div>
-
-            <div className="relative space-y-3 overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-5 text-sm">
-              <div
-                aria-hidden="true"
-                className="absolute inset-y-0 left-0 w-1 bg-[var(--accent-gold)]"
-              />
-              <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                <span className="text-[var(--text-primary)]">{settings.address}</span>
-              </div>
-              {settings.phone && (
-                <div className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                  <span className="text-[var(--text-secondary)]">{settings.phone}</span>
-                </div>
-              )}
-              {settings.whatsapp && (
-                <div className="flex items-center gap-3">
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
-                  <span className="text-[var(--text-secondary)]">
-                    WhatsApp: {settings.whatsapp}
-                  </span>
-                </div>
-              )}
-              {settings.email && (
-                <div className="flex items-center gap-3">
-                  <Mail className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                  <span className="text-[var(--text-secondary)]">{settings.email}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
         </ScrollReveal>
       </div>
     </div>

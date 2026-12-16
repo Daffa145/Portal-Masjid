@@ -63,7 +63,7 @@ export default async function AdminProfileAndBoardPage({
 
       <form
         action={updateProfilePageAction}
-        className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
+        className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5"
       >
         <h2 className="text-base font-semibold text-[var(--text-primary)]">
           Profil &amp; Sejarah Masjid
@@ -88,7 +88,7 @@ export default async function AdminProfileAndBoardPage({
         </button>
       </form>
 
-      <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+      <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
         <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">Struktur Pengurus</h2>
           <BoardBulkForm />

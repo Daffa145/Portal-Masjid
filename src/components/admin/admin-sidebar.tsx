@@ -9,6 +9,7 @@ import {
   ExternalLink,
   Wallet,
   PanelTop,
+  MessageSquareHeart,
 } from "lucide-react";
 import { SiteLogo } from "@/components/logo/site-logo";
 import { SiteLogoRecord } from "@/lib/logos/resolve";
@@ -52,6 +53,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     label: "Menu Navbar",
     href: "/admin/navbar",
     icon: PanelTop,
+    requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
+  },
+  {
+    label: "Kritik & Saran",
+    href: "/admin/feedback",
+    icon: MessageSquareHeart,
     requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
   },
   {

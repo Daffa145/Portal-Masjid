@@ -123,7 +123,7 @@ export function CalendarInput({
       </div>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3 shadow-xl">
+        <div className="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-3 shadow-xl">
           <div className="mb-2 flex items-center justify-between">
             <button
               type="button"

@@ -23,7 +23,7 @@ export function SiteSettingsForm({ initial, logoCard }: SiteSettingsFormProps) {
       {state?.error && (
         <div
           role="alert"
-          className="rounded-xl border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] px-4 py-3 text-sm text-[var(--status-danger)]"
+          className="rounded-2xl border border-[var(--status-danger)]/30 bg-[var(--status-danger-bg)] px-4 py-3 text-sm text-[var(--status-danger)]"
         >
           {state.error}
         </div>
@@ -31,7 +31,7 @@ export function SiteSettingsForm({ initial, logoCard }: SiteSettingsFormProps) {
       {state?.success && (
         <div
           role="status"
-          className="rounded-xl border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] px-4 py-3 text-sm text-[var(--status-success)]"
+          className="rounded-2xl border border-[var(--status-success)]/30 bg-[var(--status-success-bg)] px-4 py-3 text-sm text-[var(--status-success)]"
         >
           Identitas situs berhasil disimpan.
         </div>
@@ -43,7 +43,7 @@ export function SiteSettingsForm({ initial, logoCard }: SiteSettingsFormProps) {
           {logoCard}
 
           {/* Card 2: Kontak Resmi */}
-          <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+          <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">Kontak Resmi</h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -70,7 +70,7 @@ export function SiteSettingsForm({ initial, logoCard }: SiteSettingsFormProps) {
           </section>
 
           {/* Card 3: Media Sosial */}
-          <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+          <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
             <h2 className="text-base font-semibold text-[var(--text-primary)]">Media Sosial</h2>
 
             <div className="space-y-3">
@@ -112,7 +112,7 @@ export function SiteSettingsForm({ initial, logoCard }: SiteSettingsFormProps) {
         </div>
 
         {/* Kolom Kanan: Identitas Masjid + Titik Lokasi Peta */}
-        <section className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <section className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">Identitas Masjid</h2>
 
           <div>

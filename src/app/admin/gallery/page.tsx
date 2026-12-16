@@ -59,7 +59,7 @@ export default async function AdminGalleryPage({
         </div>
       )}
 
-      <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+      <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
         <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">Daftar Foto Galeri</h2>
           <CreateModalButton
@@ -102,7 +102,7 @@ export default async function AdminGalleryPage({
         {(items ?? []).map((item) => (
           <div
             key={item.id}
-            className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]"
+            className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]"
           >
             <img src={item.image_url} alt={item.title} className="h-44 w-full object-cover" />
             <div className="space-y-3 p-4">

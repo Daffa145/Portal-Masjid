@@ -59,8 +59,10 @@ async function removePostCover(
 export async function createPostAction(formData: FormData): Promise<void> {
   const { userId } = await requirePermission(PERMISSIONS.POSTS_CREATE);
   const title = String(formData.get("title") ?? "").trim();
+  const category = String(formData.get("category") ?? "artikel") === "berita" ? "berita" : "artikel";
   const excerpt = String(formData.get("excerpt") ?? "").trim();
   const content = String(formData.get("content") ?? "").trim();
+  const isWelcomeModal = formData.get("isWelcomeModal") === "on";
   const file = formData.get("file") as File | null;
 
   if (!title) return;
@@ -73,14 +75,20 @@ export async function createPostAction(formData: FormData): Promise<void> {
     coverUrl = await uploadPostCover(supabase, file);
   }
 
+  if (isWelcomeModal) {
+    await supabase.from("posts").update({ is_welcome_modal: false }).eq("is_welcome_modal", true);
+  }
+
   const { data } = await supabase
     .from("posts")
     .insert({
       title,
       slug,
+      category,
       excerpt,
       content,
       cover_url: coverUrl,
+      is_welcome_modal: isWelcomeModal,
       status: "draft",
       author_id: userId,
     })
@@ -93,28 +101,78 @@ export async function createPostAction(formData: FormData): Promise<void> {
       action: "posts.created",
       targetType: "posts",
       targetId: data.id,
-      metadata: { title },
+      metadata: { title, category },
     });
   }
 
   revalidatePath("/admin/posts");
   revalidatePath("/admin/settings");
+  revalidatePath("/berita");
+  revalidatePath("/");
+}
+
+export async function toggleWelcomeModalPostAction(formData: FormData): Promise<void> {
+  const { userId } = await requirePermission(PERMISSIONS.POSTS_PUBLISH);
+  const id = String(formData.get("id") ?? "");
+  const nextWelcome = formData.get("nextWelcome") === "true";
+
+  if (!id) return;
+  const supabase = await createClient();
+
+  if (nextWelcome) {
+    await supabase
+      .from("posts")
+      .update({ is_welcome_modal: false })
+      .eq("is_welcome_modal", true)
+      .neq("id", id);
+  }
+
+  await supabase
+    .from("posts")
+    .update({
+      is_welcome_modal: nextWelcome,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+
+  await logActivity({
+    actorId: userId,
+    action: nextWelcome ? "posts.welcome_modal_enabled" : "posts.welcome_modal_disabled",
+    targetType: "posts",
+    targetId: id,
+  });
+
+  revalidatePath("/admin/posts");
+  revalidatePath("/admin/settings");
+  revalidatePath("/");
 }
 
 export async function updatePostAction(formData: FormData): Promise<void> {
   const { userId } = await requirePermission(PERMISSIONS.POSTS_CREATE);
   const id = String(formData.get("id") ?? "");
   const title = String(formData.get("title") ?? "").trim();
+  const category = String(formData.get("category") ?? "artikel") === "berita" ? "berita" : "artikel";
   const excerpt = String(formData.get("excerpt") ?? "").trim();
   const content = String(formData.get("content") ?? "").trim();
+  const isWelcomeModal = formData.get("isWelcomeModal") === "on";
   const file = formData.get("file") as File | null;
   if (!id || !title) return;
 
   const supabase = await createClient();
+  if (isWelcomeModal) {
+    await supabase
+      .from("posts")
+      .update({ is_welcome_modal: false })
+      .eq("is_welcome_modal", true)
+      .neq("id", id);
+  }
+
   const updatePayload: Record<string, unknown> = {
     title,
+    category,
     excerpt,
     content,
+    is_welcome_modal: isWelcomeModal,
     updated_at: new Date().toISOString(),
   };
 
@@ -144,6 +202,7 @@ export async function updatePostAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/posts");
   revalidatePath("/admin/settings");
+  revalidatePath("/berita");
   revalidatePath("/");
 }
 
@@ -173,6 +232,7 @@ export async function togglePublishPostAction(formData: FormData): Promise<void>
 
   revalidatePath("/admin/posts");
   revalidatePath("/admin/settings");
+  revalidatePath("/berita");
   revalidatePath("/");
 }
 
@@ -200,5 +260,6 @@ export async function deletePostAction(formData: FormData): Promise<void> {
 
   revalidatePath("/admin/posts");
   revalidatePath("/admin/settings");
+  revalidatePath("/berita");
   revalidatePath("/");
 }

@@ -108,7 +108,7 @@ export function RbacMatrix({
       )}
 
       {/* Buat Role Baru */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
         <h2 className="text-base font-semibold text-[var(--text-primary)]">Tambah Role Baru</h2>
         <form action={handleCreateRole} className="mt-4 flex flex-col gap-3 sm:flex-row">
           <input
@@ -134,7 +134,7 @@ export function RbacMatrix({
       </section>
 
       {/* Matriks Role x Izin */}
-      <section className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+      <section className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
         <div className="border-b border-[var(--border-subtle)] px-5 py-4">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Matriks Role &times; Hak Akses
@@ -200,7 +200,7 @@ export function RbacMatrix({
       </section>
 
       {/* Tetapkan Role ke Pengguna */}
-      <section className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+      <section className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
         <div className="border-b border-[var(--border-subtle)] px-5 py-4">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Penetapan Role Pengguna

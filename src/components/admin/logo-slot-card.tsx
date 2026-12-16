@@ -66,7 +66,7 @@ export function LogoSlotCard({ slot, variant, existing }: LogoSlotCardProps) {
   };
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
       <div className="space-y-3">
         <div className="flex items-start justify-between gap-2">
           <div>

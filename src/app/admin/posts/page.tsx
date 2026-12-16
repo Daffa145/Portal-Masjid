@@ -12,6 +12,7 @@ import {
   createPostAction,
   deletePostAction,
   togglePublishPostAction,
+  toggleWelcomeModalPostAction,
   updatePostAction,
 } from "./actions";
 
@@ -42,7 +43,7 @@ export default async function AdminPostsPage({
   const supabase = await createClient();
   const { data: posts, count } = await supabase
     .from("posts")
-    .select("id, title, slug, excerpt, content, cover_url, status, created_at", {
+    .select("id, title, slug, category, excerpt, content, cover_url, status, is_welcome_modal, created_at", {
       count: "exact",
     })
     .order("created_at", { ascending: false })
@@ -63,7 +64,7 @@ export default async function AdminPostsPage({
         </div>
       )}
 
-      <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
+      <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
         <div className="flex items-center justify-between gap-4 border-b border-[var(--border-subtle)] px-5 py-4">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
             Daftar Berita &amp; Artikel
@@ -79,6 +80,19 @@ export default async function AdminPostsPage({
               placeholder="Judul berita atau artikel"
               className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
             />
+            <div>
+              <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                Jenis Konten
+              </label>
+              <select
+                name="category"
+                defaultValue="artikel"
+                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
+              >
+                <option value="artikel">Artikel</option>
+                <option value="berita">Berita</option>
+              </select>
+            </div>
             <input
               name="excerpt"
               placeholder="Ringkasan singkat (opsional)"
@@ -105,6 +119,14 @@ export default async function AdminPostsPage({
                 Maksimal ukuran file 2 MB (PNG, JPG, WebP) &bull; Rekomendasi ukuran: 1200 &times; 675 px (rasio 16:9).
               </p>
             </div>
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-primary)]">
+              <input
+                type="checkbox"
+                name="isWelcomeModal"
+                className="h-4 w-4 accent-[var(--accent-primary)]"
+              />
+              <span>Tampilkan sebagai Welcome Modal di landing page</span>
+            </label>
           </CreateModalButton>
         </div>
 
@@ -112,7 +134,9 @@ export default async function AdminPostsPage({
           <thead className="border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] text-xs uppercase text-[var(--text-secondary)]">
             <tr>
               <th className="px-4 py-3">Judul</th>
-              <th className="px-4 py-3">Status</th>
+              <th className="px-6 py-3">Jenis</th>
+              <th className="px-4 py-3">Tampil di Portal</th>
+              <th className="px-4 py-3">Poster</th>
               <th className="px-4 py-3 text-right">Aksi</th>
             </tr>
           </thead>
@@ -125,17 +149,17 @@ export default async function AdminPostsPage({
                 <td className="px-4 py-3">
                   <span
                     className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                      post.status === "published"
-                        ? "bg-[var(--status-success-bg)] text-[var(--status-success)]"
-                        : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
+                      post.category === "berita"
+                        ? "bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]"
+                        : "bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]"
                     }`}
                   >
-                    {post.status === "published" ? "Terbit" : "Draf"}
+                    {post.category === "berita" ? "Berita" : "Artikel"}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-right">
-                  {canPublish ? (
-                    <div className="inline-flex items-center gap-2">
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    {canPublish ? (
                       <form action={togglePublishPostAction} className="flex items-center">
                         <input type="hidden" name="id" value={post.id} />
                         <input
@@ -148,6 +172,52 @@ export default async function AdminPostsPage({
                           label={post.status === "published" ? "Tarik ke draf" : "Terbitkan berita"}
                         />
                       </form>
+                    ) : null}
+                    <span
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        post.status === "published"
+                          ? "bg-[var(--status-success-bg)] text-[var(--status-success)]"
+                          : "bg-[var(--bg-secondary)] text-[var(--text-secondary)]"
+                      }`}
+                    >
+                      {post.status === "published" ? "Terbit" : "Draf"}
+                    </span>
+                  </div>
+                </td>
+                <td className="px-4 py-3">
+                  <div className="flex items-center gap-2">
+                    {canPublish ? (
+                      <form action={toggleWelcomeModalPostAction} className="flex items-center">
+                        <input type="hidden" name="id" value={post.id} />
+                        <input
+                          type="hidden"
+                          name="nextWelcome"
+                          value={String(!post.is_welcome_modal)}
+                        />
+                        <ToggleSwitch
+                          enabled={Boolean(post.is_welcome_modal)}
+                          label={
+                            post.is_welcome_modal
+                              ? "Nonaktifkan Welcome Modal"
+                              : "Jadikan Welcome Modal"
+                          }
+                        />
+                      </form>
+                    ) : null}
+                    <span
+                      className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                        post.is_welcome_modal
+                          ? "bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]"
+                          : "bg-[var(--bg-secondary)] text-[var(--text-muted)]"
+                      }`}
+                    >
+                      {post.is_welcome_modal ? "Tampil" : "Tidak"}
+                    </span>
+                  </div>
+                </td>
+                <td className="px-4 py-3 text-right">
+                  {canPublish ? (
+                    <div className="inline-flex items-center gap-2">
                       <EditModalButton title="Edit Berita" action={updatePostAction}>
                         <input type="hidden" name="id" value={post.id} />
                         <div>
@@ -160,6 +230,19 @@ export default async function AdminPostsPage({
                             defaultValue={post.title}
                             className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)]"
                           />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
+                            Jenis Konten
+                          </label>
+                          <select
+                            name="category"
+                            defaultValue={post.category ?? "artikel"}
+                            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3 py-2 text-sm text-[var(--text-primary)]"
+                          >
+                            <option value="artikel">Artikel</option>
+                            <option value="berita">Berita</option>
+                          </select>
                         </div>
                         <div>
                           <label className="mb-1 block text-xs font-medium text-[var(--text-secondary)]">
@@ -204,6 +287,15 @@ export default async function AdminPostsPage({
                             Maksimal ukuran file 2 MB (PNG, JPG, WebP) &bull; Rekomendasi ukuran: 1200 &times; 675 px (rasio 16:9).
                           </p>
                         </div>
+                        <label className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-primary)]">
+                          <input
+                            type="checkbox"
+                            name="isWelcomeModal"
+                            defaultChecked={Boolean(post.is_welcome_modal)}
+                            className="h-4 w-4 accent-[var(--accent-primary)]"
+                          />
+                          <span>Tampilkan sebagai Welcome Modal di landing page</span>
+                        </label>
                       </EditModalButton>
                       <form action={deletePostAction}>
                         <input type="hidden" name="id" value={post.id} />
@@ -218,7 +310,7 @@ export default async function AdminPostsPage({
             ))}
             {(!posts || posts.length === 0) && (
               <tr>
-                <td colSpan={3} className="px-4 py-6 text-center text-sm text-[var(--text-muted)]">
+                <td colSpan={5} className="px-4 py-6 text-center text-sm text-[var(--text-muted)]">
                   Belum ada berita atau artikel.
                 </td>
               </tr>

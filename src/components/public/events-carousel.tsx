@@ -1,7 +1,7 @@
 "use client";
 
-import { useRef } from "react";
-import { ChevronLeft, ChevronRight, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
+import { AutoCarousel } from "@/components/public/auto-carousel";
 
 interface EventItem {
   id: string;
@@ -13,56 +13,9 @@ interface EventItem {
 }
 
 export function EventsCarousel({ events }: { events: EventItem[] }) {
-  const scrollRef = useRef<HTMLDivElement>(null);
-
-  const scrollByAmount = (direction: "left" | "right") => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const step = Math.max(300, el.clientWidth / 3);
-
-    if (direction === "right") {
-      if (el.scrollLeft + el.clientWidth >= el.scrollWidth - 8) {
-        el.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        el.scrollBy({ left: step, behavior: "smooth" });
-      }
-    } else {
-      if (el.scrollLeft <= 8) {
-        el.scrollTo({ left: el.scrollWidth, behavior: "smooth" });
-      } else {
-        el.scrollBy({ left: -step, behavior: "smooth" });
-      }
-    }
-  };
-
   return (
-    <div className="relative">
-      {events.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => scrollByAmount("left")}
-            aria-label="Kegiatan sebelumnya"
-            className="absolute -left-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-md transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:inline-flex"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => scrollByAmount("right")}
-            aria-label="Kegiatan berikutnya"
-            className="absolute -right-3 top-1/2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] text-[var(--text-primary)] shadow-md transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] sm:inline-flex"
-          >
-            <ChevronRight className="h-5 w-5" />
-          </button>
-        </>
-      )}
-
-      <div
-        ref={scrollRef}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {events.map((ev) => (
+    <AutoCarousel itemCount={events.length} label="Kegiatan">
+      {events.map((ev) => (
           <div
             key={ev.id}
             className={`group relative flex h-80 shrink-0 snap-start flex-col justify-end overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#064e3b] text-white shadow-sm transition-all hover:shadow-lg ${
@@ -119,8 +72,7 @@ export function EventsCarousel({ events }: { events: EventItem[] }) {
               </div>
             </div>
           </div>
-        ))}
-      </div>
-    </div>
+      ))}
+    </AutoCarousel>
   );
 }

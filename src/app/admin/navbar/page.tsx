@@ -26,7 +26,7 @@ export default async function AdminNavbarPage() {
         </p>
       </div>
 
-      <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5">
+      <div className="divide-y divide-[var(--border-subtle)] rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-5">
         {(items ?? []).map((item) => (
           <div key={item.key} className="flex items-center justify-between gap-4 py-4">
             <div>

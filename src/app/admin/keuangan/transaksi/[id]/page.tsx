@@ -84,7 +84,7 @@ export default async function FinanceTransactionDetailPage({
         </Link>
       </div>
 
-      <div className="space-y-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6">
+      <div className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
           <div>
             <div className="font-mono text-lg font-bold text-[var(--text-primary)]">{tx.number}</div>

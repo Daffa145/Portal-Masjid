@@ -13,7 +13,10 @@ export async function GET(request: Request) {
   }
 
   const { searchParams } = new URL(request.url);
-  const month = searchParams.get("month") ?? new Date().toISOString().slice(0, 7);
+  const rawMonth = searchParams.get("month") ?? "";
+  const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(rawMonth)
+    ? rawMonth
+    : new Date().toISOString().slice(0, 7);
 
   const supabase = await createClient();
   const { data: txs } = await supabase
@@ -42,7 +45,10 @@ export async function GET(request: Request) {
     const acc = (t.finance_accounts as unknown as { name?: string } | null)?.name ?? "";
     const fund = (t.finance_funds as unknown as { name?: string } | null)?.name ?? "";
     const cat = (t.finance_categories as unknown as { name?: string } | null)?.name ?? "";
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const esc = (v: string) => {
+      const safe = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
 
     return [
       esc(t.number),

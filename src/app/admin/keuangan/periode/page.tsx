@@ -44,7 +44,7 @@ export default async function FinancePeriodsPage() {
 
       <FinanceNav />
 
-      <div className="space-y-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+      <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
         <h2 className="border-b border-[var(--border-subtle)] pb-4 text-base font-semibold text-[var(--text-primary)]">
           Daftar Periode Bulanan
         </h2>

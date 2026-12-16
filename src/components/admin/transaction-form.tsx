@@ -64,7 +64,7 @@ export function TransactionForm({
   return (
     <form
       action={formAction}
-      className="space-y-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6"
+      className="space-y-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6"
     >
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
 

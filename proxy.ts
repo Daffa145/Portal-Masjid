@@ -97,6 +97,7 @@ export async function proxy(request: NextRequest) {
     ["/galeri", "galeri"],
     ["/laporan-keuangan", "keuangan"],
     ["/berita", "berita"],
+    ["/kontak", "kontak"],
   ];
   const matchedNav = navRouteMap.find(([prefix]) => pathname.startsWith(prefix));
   if (matchedNav) {

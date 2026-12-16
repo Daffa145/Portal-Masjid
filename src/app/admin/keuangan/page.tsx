@@ -78,7 +78,7 @@ export default async function AdminFinanceDashboardPage() {
       <FinanceNav />
 
       {hasUnclosedPastMonth && (
-        <div className="flex items-center gap-3 rounded-xl border border-[var(--accent-gold)]/40 bg-[var(--accent-gold-soft)] px-4 py-3 text-xs font-medium text-[var(--accent-gold)]">
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--accent-gold)]/40 bg-[var(--accent-gold-soft)] px-4 py-3 text-xs font-medium text-[var(--accent-gold)]">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
             Ada periode bulan lampau yang belum ditutup.{" "}
@@ -91,7 +91,7 @@ export default async function AdminFinanceDashboardPage() {
 
       {/* Ringkasan Utama */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <div className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Total Saldo Masjid
           </div>
@@ -99,7 +99,7 @@ export default async function AdminFinanceDashboardPage() {
             {formatRupiah(totalSaldo)}
           </div>
         </div>
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <div className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Pemasukan Bulan Ini
           </div>
@@ -107,7 +107,7 @@ export default async function AdminFinanceDashboardPage() {
             +{formatRupiah(monthIn)}
           </div>
         </div>
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <div className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
             Pengeluaran Bulan Ini
           </div>
@@ -119,7 +119,7 @@ export default async function AdminFinanceDashboardPage() {
 
       {/* Saldo per Akun & per Dana */}
       <div className="grid gap-6 lg:grid-cols-2">
-        <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <h2 className="border-b border-[var(--border-subtle)] pb-3 text-base font-semibold text-[var(--text-primary)]">
             Saldo per Akun Kas
           </h2>
@@ -135,7 +135,7 @@ export default async function AdminFinanceDashboardPage() {
           </div>
         </section>
 
-        <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <h2 className="border-b border-[var(--border-subtle)] pb-3 text-base font-semibold text-[var(--text-primary)]">
             Saldo per Dana
           </h2>
@@ -175,7 +175,7 @@ export default async function AdminFinanceDashboardPage() {
       </div>
 
       {/* Transaksi Terbaru */}
-      <section className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+      <section className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">Transaksi Terbaru</h2>
           <Link

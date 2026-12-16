@@ -71,7 +71,7 @@ export default async function FinanceIntegrityPage() {
       <FinanceNav />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             {balanceMatched ? (
               <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />
@@ -87,7 +87,7 @@ export default async function FinanceIntegrityPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             {orphanTransfers.length === 0 ? (
               <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />
@@ -103,7 +103,7 @@ export default async function FinanceIntegrityPage() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
             {unclosedPastMonths.length === 0 ? (
               <CheckCircle2 className="h-4 w-4 text-[var(--status-success)]" />

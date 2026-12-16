@@ -65,7 +65,7 @@ export default async function FinanceReportsPage({
         <FinanceNav />
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 print:hidden">
         <form method="GET" className="flex items-center gap-2">
           <label className="text-xs font-medium text-[var(--text-secondary)]">Pilih Bulan:</label>
           <input
@@ -97,7 +97,7 @@ export default async function FinanceReportsPage({
       </div>
 
       {/* Area Laporan (juga untuk Cetak PDF berkop masjid) */}
-      <div className="space-y-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6">
+      <div className="space-y-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6">
         <div className="border-b border-[var(--border-subtle)] pb-4 text-center">
           <h2 className="text-lg font-bold text-[var(--text-primary)]">{settings.mosque_name}</h2>
           <p className="text-xs text-[var(--text-muted)]">{settings.address}</p>

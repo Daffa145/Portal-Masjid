@@ -23,20 +23,21 @@ export default async function PublicGalleryPage() {
             backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23b47b2b' stroke-width='1'%3E%3Cpath d='M30 0l8.7 21.3L60 30l-21.3 8.7L30 60l-8.7-21.3L0 30l21.3-8.7z'/%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3C/g%3E%3C/svg%3E")`,
           }}
         />
-        <div className="relative mx-auto max-w-5xl px-4 py-14 text-center sm:px-6 sm:py-16">
-          <span className="inline-block rounded-full border border-[var(--accent-gold)]/30 bg-[var(--accent-gold-soft)] px-4 py-1 text-xs font-semibold uppercase tracking-widest text-[var(--accent-gold)]">
+        <div className="relative mx-auto max-w-6xl px-4 py-12 text-center sm:px-6 sm:py-16">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-gold)]/35 bg-[var(--accent-gold-soft)] px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+            <Images className="h-3.5 w-3.5" />
             Dokumentasi Kegiatan
           </span>
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-[var(--text-primary)] dark:text-white sm:text-4xl">
             Galeri Masjid
           </h1>
-          <p className="mx-auto mt-2 max-w-xl text-sm text-[var(--text-secondary)] dark:text-emerald-100/80">
+          <p className="mx-auto mt-3 max-w-2xl text-sm text-[var(--text-secondary)] dark:text-emerald-100/80 sm:text-base">
             Kumpulan momen kegiatan ibadah, kajian, dan fasilitas masjid.
           </p>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mx-auto mt-10 max-w-6xl px-4 pb-16 sm:px-6">
         {items && items.length > 0 ? (
           <GalleryGrid items={items} />
         ) : (

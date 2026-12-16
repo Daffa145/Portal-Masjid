@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, Landmark, Wallet } from "lucide-react";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { formatRupiah } from "@/lib/finance/validation";
 import { requirePublicNavActive } from "@/lib/logos/server";
@@ -77,49 +77,88 @@ export default async function PublicFinanceDetailPage({
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-10 px-4 py-12 sm:px-6">
-      <div className="space-y-3">
-        <Link
-          href="/laporan-keuangan"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          <span>Kembali ke Daftar Laporan</span>
-        </Link>
-        <h1 className="text-3xl font-bold text-[var(--text-primary)]">
-          Laporan Keuangan {formatMonthLabel(report.month)}
-        </h1>
-      </div>
-
-      {/* Ringkasan */}
-      {report.snapshot && (
-        <div className="grid gap-4 sm:grid-cols-4">
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
-            <div className="text-xs text-[var(--text-muted)]">Saldo Awal</div>
-            <div className="mt-1 text-lg font-bold text-[var(--text-primary)]">
-              {formatRupiah(report.snapshot.opening_balance ?? 0)}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
-            <div className="text-xs text-[var(--text-muted)]">Total Pemasukan</div>
-            <div className="mt-1 text-lg font-bold text-[var(--status-success)]">
-              +{formatRupiah(report.snapshot.total_in ?? 0)}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
-            <div className="text-xs text-[var(--text-muted)]">Total Pengeluaran</div>
-            <div className="mt-1 text-lg font-bold text-[var(--status-danger)]">
-              -{formatRupiah(report.snapshot.total_out ?? 0)}
-            </div>
-          </div>
-          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-5">
-            <div className="text-xs text-[var(--text-muted)]">Saldo Akhir</div>
-            <div className="mt-1 text-lg font-bold text-[var(--accent-primary)]">
-              {formatRupiah(report.snapshot.end_balance ?? 0)}
-            </div>
+    <div className="pb-16">
+      {/* Header Banner */}
+      <section className="relative overflow-hidden border-b border-[var(--border-subtle)] bg-[var(--bg-secondary)] py-10 sm:py-12">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.14] dark:opacity-[0.07]"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23b47b2b' stroke-width='1'%3E%3Cpath d='M30 0l8.7 21.3L60 30l-21.3 8.7L30 60l-8.7-21.3L0 30l21.3-8.7z'/%3E%3Ccircle cx='30' cy='30' r='10'/%3E%3C/g%3E%3C/svg%3E")`,
+          }}
+        />
+        <div className="relative mx-auto max-w-5xl space-y-3 px-4 sm:px-6">
+          <Link
+            href="/laporan-keuangan"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] shadow-xs transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Kembali ke Daftar Laporan</span>
+          </Link>
+          <div className="pt-1">
+            <span className="inline-block rounded-full border border-[var(--accent-gold)]/35 bg-[var(--accent-gold-soft)] px-3 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-gold)]">
+              Transparansi Keuangan
+            </span>
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
+              Laporan Keuangan {formatMonthLabel(report.month)}
+            </h1>
           </div>
         </div>
-      )}
+      </section>
+
+      <div className="mx-auto mt-8 max-w-5xl space-y-8 px-4 sm:px-6">
+        {/* Ringkasan (2x2 di HP/Tab Mini, 4 kolom di Desktop) */}
+        {report.snapshot && (
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Saldo Awal</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
+                  <Wallet className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-2 text-base font-bold text-[var(--text-primary)] sm:text-lg">
+                {formatRupiah(report.snapshot.opening_balance ?? 0)}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Total Pemasukan</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--status-success-bg)] text-[var(--status-success)]">
+                  <ArrowDownLeft className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-2 text-base font-bold text-[var(--status-success)] sm:text-lg">
+                +{formatRupiah(report.snapshot.total_in ?? 0)}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-4 shadow-xs sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Total Pengeluaran</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--status-danger-bg)] text-[var(--status-danger)]">
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-2 text-base font-bold text-[var(--status-danger)] sm:text-lg">
+                -{formatRupiah(report.snapshot.total_out ?? 0)}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/8 p-4 shadow-xs sm:p-5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[var(--accent-primary)]">Saldo Akhir</span>
+                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-primary)]/15 text-[var(--accent-primary)]">
+                  <Landmark className="h-3.5 w-3.5" />
+                </span>
+              </div>
+              <div className="mt-2 text-base font-bold text-[var(--accent-primary)] sm:text-lg">
+                {formatRupiah(report.snapshot.end_balance ?? 0)}
+              </div>
+            </div>
+          </div>
+        )}
 
       {/* Rincian per Dana & Kategori */}
       <div className="grid gap-6 md:grid-cols-2">
@@ -220,6 +259,7 @@ export default async function PublicFinanceDetailPage({
           />
         </div>
       </section>
+      </div>
     </div>
   );
 }
