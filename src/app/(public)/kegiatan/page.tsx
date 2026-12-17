@@ -14,7 +14,7 @@ export default async function KegiatanPage({
 
   const { data } = await supabase
     .from("events")
-    .select("id, title, description, location, starts_at, ends_at, image_url")
+    .select("id, title, description, location, starts_at, image_url")
     .eq("is_published", true)
     .order("starts_at", { ascending: false });
 

@@ -18,7 +18,7 @@ export interface PublicKegiatanItem {
   description: string | null;
   location: string | null;
   starts_at: string;
-  ends_at: string | null;
+  ends_at?: string | null;
   image_url: string | null;
 }
 
@@ -34,7 +34,7 @@ function formatEventDate(iso: string): string {
   });
 }
 
-function formatEventTime(startsAt: string, endsAt: string | null): string {
+function formatEventTime(startsAt: string, endsAt?: string | null): string {
   const start = new Date(startsAt).toLocaleTimeString("id-ID", {
     hour: "2-digit",
     minute: "2-digit",
