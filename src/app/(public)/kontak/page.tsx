@@ -1,8 +1,14 @@
+import type { Metadata } from "next";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { FeedbackSection } from "@/components/public/feedback-section";
 import { LocationMap } from "@/components/public/location-map";
 import { getSiteSettings, requirePublicNavActive } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Kontak & Sekretariat",
+  description: "Informasi kontak resmi, lokasi peta, serta kritik dan saran jamaah masjid.",
+};
 
 export default async function KontakPage() {
   await requirePublicNavActive("kontak");

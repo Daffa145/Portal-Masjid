@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { BeritaListClient } from "@/components/public/berita-list-client";
 import { requirePublicNavActive } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Berita & Artikel Masjid",
+  description: "Kabar terkini, kajian keislaman, dan laporan program kemakmuran masjid.",
+};
 
 export default async function BeritaPage({
   searchParams,

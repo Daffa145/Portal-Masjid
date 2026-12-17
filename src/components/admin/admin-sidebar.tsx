@@ -10,6 +10,7 @@ import {
   Wallet,
   PanelTop,
   MessageSquareHeart,
+  Users,
 } from "lucide-react";
 import { useAdminPath } from "@/components/admin/admin-path-context";
 import { SiteLogo } from "@/components/logo/site-logo";
@@ -68,6 +69,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     subPath: "/keuangan",
     icon: Wallet,
     requiredPermission: PERMISSIONS.FINANCE_VIEW,
+  },
+  {
+    label: "Akun Pengurus",
+    subPath: "/users",
+    icon: Users,
+    requiredPermission: PERMISSIONS.USERS_MANAGE,
   },
   {
     label: "Role & Hak Akses",

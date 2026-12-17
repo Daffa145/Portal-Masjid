@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import { KegiatanListClient } from "@/components/public/kegiatan-list-client";
 import { requirePublicNavActive } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Kegiatan & Kajian Masjid",
+  description: "Jadwal kajian rutin, tabligh akbar, dan agenda kemakmuran masjid.",
+};
 
 export default async function KegiatanPage({
   searchParams,

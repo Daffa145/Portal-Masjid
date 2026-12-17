@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { Images } from "lucide-react";
 import { GalleryGrid } from "@/components/public/gallery-grid";
 import { requirePublicNavActive } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
+
+export const metadata: Metadata = {
+  title: "Galeri Masjid",
+  description: "Dokumentasi foto kegiatan ibadah, kajian, dan fasilitas masjid.",
+};
 
 export default async function PublicGalleryPage() {
   await requirePublicNavActive("galeri");

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -10,8 +11,54 @@ import {
   Newspaper,
   User,
 } from "lucide-react";
-import { requirePublicNavActive } from "@/lib/logos/server";
+import { resolveLogoWithFallback } from "@/lib/logos/resolve";
+import { getAllSiteLogos, getSiteSettings, requirePublicNavActive } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const supabase = await createClient();
+  const [{ data: post }, settings, logos] = await Promise.all([
+    supabase
+      .from("posts")
+      .select("title, excerpt, cover_url, published_at")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .single(),
+    getSiteSettings(),
+    getAllSiteLogos(),
+  ]);
+
+  if (!post) {
+    return { title: "Artikel Tidak Ditemukan" };
+  }
+
+  const fallbackOg = resolveLogoWithFallback(logos, "og_image", "light")?.public_url;
+  const imageUrl = post.cover_url || fallbackOg;
+  const description = post.excerpt || settings.tagline;
+
+  return {
+    title: post.title,
+    description,
+    openGraph: {
+      title: post.title,
+      description,
+      type: "article",
+      publishedTime: post.published_at ?? undefined,
+      images: imageUrl ? [{ url: imageUrl, width: 1200, height: 630, alt: post.title }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description,
+      images: imageUrl ? [imageUrl] : undefined,
+    },
+  };
+}
 
 export default async function PostDetailPage({
   params,
