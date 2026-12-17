@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { FinanceNav } from "@/components/admin/finance-nav";
 import { ToggleSwitch } from "@/components/admin/toggle-switch";
@@ -12,7 +13,7 @@ export default async function FinancePeriodsPage() {
     const auth = await requirePermission(PERMISSIONS.FINANCE_VIEW);
     permissions = auth.permissions;
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const canClose = permissions.has(PERMISSIONS.FINANCE_CLOSE_PERIOD);

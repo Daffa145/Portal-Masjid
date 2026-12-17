@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { ToggleSwitch } from "@/components/admin/toggle-switch";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
@@ -8,7 +9,7 @@ export default async function AdminNavbarPage() {
   try {
     await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const supabase = await createClient();

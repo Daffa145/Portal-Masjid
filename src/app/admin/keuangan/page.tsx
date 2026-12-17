@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
@@ -10,7 +11,7 @@ export default async function AdminFinanceDashboardPage() {
   try {
     await requirePermission(PERMISSIONS.FINANCE_VIEW);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const supabase = await createClient();
@@ -82,7 +83,7 @@ export default async function AdminFinanceDashboardPage() {
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
             Ada periode bulan lampau yang belum ditutup.{" "}
-            <Link href="/admin/keuangan/periode" className="underline">
+            <Link href={adminPath("/keuangan/periode")} className="underline">
               Kelola Periode
             </Link>
           </span>
@@ -179,7 +180,7 @@ export default async function AdminFinanceDashboardPage() {
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">Transaksi Terbaru</h2>
           <Link
-            href="/admin/keuangan/transaksi"
+            href={adminPath("/keuangan/transaksi")}
             className="text-xs font-semibold text-[var(--accent-primary)] hover:underline"
           >
             Lihat Semua &rarr;
@@ -189,7 +190,7 @@ export default async function AdminFinanceDashboardPage() {
           {(recentTxRes.data ?? []).map((t) => (
             <Link
               key={t.id}
-              href={`/admin/keuangan/transaksi/${t.id}`}
+              href={adminPath(`/keuangan/transaksi/${t.id}`)}
               className="flex items-center justify-between py-2.5 hover:opacity-80"
             >
               <div>

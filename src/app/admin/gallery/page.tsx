@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
@@ -27,7 +28,7 @@ export default async function AdminGalleryPage({
   try {
     await requirePermission(PERMISSIONS.GALLERY_MANAGE);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const resolvedParams = searchParams ? await searchParams : {};
@@ -35,8 +36,8 @@ export default async function AdminGalleryPage({
   const from = (currentPage - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
   const baseHref = resolvedParams.tab
-    ? `/admin/settings?tab=${resolvedParams.tab}&`
-    : "/admin/gallery?";
+    ? `${adminPath("/settings?tab=${resolvedParams.tab}&")}`
+    : `${adminPath("/gallery?")}`;
 
   const supabase = await createClient();
   const { data: items, count } = await supabase

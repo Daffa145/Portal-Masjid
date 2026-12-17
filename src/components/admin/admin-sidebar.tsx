@@ -11,6 +11,7 @@ import {
   PanelTop,
   MessageSquareHeart,
 } from "lucide-react";
+import { useAdminPath } from "@/components/admin/admin-path-context";
 import { SiteLogo } from "@/components/logo/site-logo";
 import { SiteLogoRecord } from "@/lib/logos/resolve";
 import { PERMISSIONS } from "@/lib/auth/constants";
@@ -25,7 +26,7 @@ interface AdminSidebarProps {
 
 interface NavItem {
   label: string;
-  href: string;
+  subPath: string;
   icon: React.ComponentType<{ className?: string }>;
   requiredPermission?: string | string[];
 }
@@ -33,12 +34,12 @@ interface NavItem {
 const ADMIN_NAV_ITEMS: NavItem[] = [
   {
     label: "Dashboard",
-    href: "/admin",
+    subPath: "",
     icon: LayoutDashboard,
   },
   {
     label: "Pengaturan Situs",
-    href: "/admin/settings",
+    subPath: "/settings",
     icon: Settings,
     requiredPermission: [
       PERMISSIONS.SETTINGS_MANAGE,
@@ -51,25 +52,25 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
   },
   {
     label: "Menu Navbar",
-    href: "/admin/navbar",
+    subPath: "/navbar",
     icon: PanelTop,
     requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
   },
   {
     label: "Kritik & Saran",
-    href: "/admin/feedback",
+    subPath: "/feedback",
     icon: MessageSquareHeart,
     requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
   },
   {
     label: "Keuangan",
-    href: "/admin/keuangan",
+    subPath: "/keuangan",
     icon: Wallet,
     requiredPermission: PERMISSIONS.FINANCE_VIEW,
   },
   {
     label: "Role & Hak Akses",
-    href: "/admin/rbac",
+    subPath: "/rbac",
     icon: ShieldCheck,
     requiredPermission: PERMISSIONS.RBAC_MANAGE,
   },
@@ -83,6 +84,7 @@ export function AdminSidebar({
   onNavigate,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const adminPath = useAdminPath();
   const permSet = new Set(permissions);
 
   const visibleItems = ADMIN_NAV_ITEMS.filter((item) => {
@@ -98,7 +100,7 @@ export function AdminSidebar({
       className={`flex w-60 shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--bg-card)] ${className}`}
     >
       <div className="flex h-16 items-center border-b border-[var(--border-subtle)] px-5">
-        <Link href="/admin">
+        <Link href={adminPath()}>
           <SiteLogo
             slot="sidebar_admin"
             logos={logos}
@@ -110,17 +112,18 @@ export function AdminSidebar({
 
       <nav className="flex-1 space-y-1 p-3" aria-label="Menu Admin">
         {visibleItems.map((item) => {
+          const href = adminPath(item.subPath);
           const isActive =
-            pathname === item.href ||
-            (item.href !== "/admin" &&
-              item.href !== "/admin/settings" &&
-              pathname.startsWith(`${item.href}/`));
+            pathname === href ||
+            (item.subPath !== "" &&
+              item.subPath !== "/settings" &&
+              pathname.startsWith(`${href}/`));
           const Icon = item.icon;
 
           return (
             <Link
-              key={item.href}
-              href={item.href}
+              key={href}
+              href={href}
               onClick={onNavigate}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                 isActive

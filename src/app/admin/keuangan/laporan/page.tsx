@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { Download } from "lucide-react";
 import { FinanceNav } from "@/components/admin/finance-nav";
@@ -17,7 +18,7 @@ export default async function FinanceReportsPage({
     const auth = await requirePermission(PERMISSIONS.FINANCE_VIEW);
     permissions = auth.permissions;
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const params = await searchParams;

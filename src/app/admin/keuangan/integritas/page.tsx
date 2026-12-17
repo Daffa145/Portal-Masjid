@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { CheckCircle2, AlertTriangle } from "lucide-react";
 import { FinanceNav } from "@/components/admin/finance-nav";
@@ -9,7 +10,7 @@ export default async function FinanceIntegrityPage() {
   try {
     await requirePermission(PERMISSIONS.FINANCE_VIEW);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const supabase = await createClient();

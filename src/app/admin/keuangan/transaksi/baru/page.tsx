@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
@@ -10,7 +11,7 @@ export default async function NewFinanceTransactionPage() {
   try {
     await requirePermission(PERMISSIONS.FINANCE_CREATE);
   } catch {
-    redirect("/admin/keuangan/transaksi");
+    redirect(adminPath("/keuangan/transaksi"));
   }
 
   const supabase = await createClient();
@@ -47,7 +48,7 @@ export default async function NewFinanceTransactionPage() {
 
       <div>
         <Link
-          href="/admin/keuangan/transaksi"
+          href={adminPath("/keuangan/transaksi")}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AdminPagination } from "@/components/admin/admin-pagination";
@@ -19,7 +20,7 @@ export default async function FinanceTransactionsPage({
     const auth = await requirePermission(PERMISSIONS.FINANCE_VIEW);
     permissions = auth.permissions;
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const params = await searchParams;
@@ -68,7 +69,7 @@ export default async function FinanceTransactionsPage({
     fundBalances[row.fund_id] = (fundBalances[row.fund_id] ?? 0) + Number(row.balance ?? 0);
   }
 
-  const queryPrefix = `/admin/keuangan/transaksi?${new URLSearchParams({
+  const queryPrefix = `${adminPath("/keuangan/transaksi")}?${new URLSearchParams({
     ...(kindFilter ? { kind: kindFilter } : {}),
     ...(statusFilter ? { status: statusFilter } : {}),
     ...(qFilter ? { q: qFilter } : {}),
@@ -164,7 +165,7 @@ export default async function FinanceTransactionsPage({
                   <tr key={tx.id} className={isVoid ? "opacity-60" : ""}>
                     <td className="px-3 py-2.5">
                       <Link
-                        href={`/admin/keuangan/transaksi/${tx.id}`}
+                        href={adminPath(`/keuangan/transaksi/${tx.id}`)}
                         className={`font-mono text-xs font-semibold text-[var(--accent-primary)] hover:underline ${
                           isVoid ? "line-through" : ""
                         }`}

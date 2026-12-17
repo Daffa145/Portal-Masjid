@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -26,14 +27,14 @@ export default async function AdminProfileAndBoardPage({
   try {
     await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const resolvedParams = searchParams ? await searchParams : {};
   const currentPage = Math.max(1, Number(resolvedParams.page ?? 1) || 1);
   const from = (currentPage - 1) * PAGE_SIZE;
   const to = from + PAGE_SIZE - 1;
-  const baseHref = resolvedParams.tab ? `/admin/settings?tab=${resolvedParams.tab}&` : "/admin/profile?";
+  const baseHref = resolvedParams.tab ? `${adminPath("/settings?tab=${resolvedParams.tab}&")}` : `${adminPath("/profile?")}`;
 
   const supabase = await createClient();
   const [pageRes, boardRes] = await Promise.all([

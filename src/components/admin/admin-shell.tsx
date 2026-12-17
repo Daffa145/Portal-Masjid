@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { X } from "lucide-react";
+import { AdminPathProvider } from "@/components/admin/admin-path-context";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
 import { AdminTopbar } from "@/components/admin/admin-topbar";
 import { SiteLogoRecord } from "@/lib/logos/resolve";
 
 interface AdminShellProps {
+  adminSlug: string;
   mosqueName: string;
   logos: SiteLogoRecord[];
   permissions: string[];
@@ -15,6 +17,7 @@ interface AdminShellProps {
 }
 
 export function AdminShell({
+  adminSlug,
   mosqueName,
   logos,
   permissions,
@@ -24,7 +27,8 @@ export function AdminShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen w-full overflow-x-hidden bg-[var(--bg-secondary)]">
+    <AdminPathProvider adminSlug={adminSlug}>
+      <div className="flex min-h-screen w-full overflow-x-hidden bg-[var(--bg-secondary)]">
       {/* Sidebar Desktop */}
       <AdminSidebar
         mosqueName={mosqueName}
@@ -69,5 +73,6 @@ export function AdminShell({
         <main className="flex-1 overflow-x-hidden p-4 sm:p-6">{children}</main>
       </div>
     </div>
+    </AdminPathProvider>
   );
 }

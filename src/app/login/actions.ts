@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { checkLoginRateLimit, resetLoginRateLimit } from "@/lib/auth/rate-limit";
+import { adminPath, loginPath } from "@/lib/paths";
 
 export async function loginAction(
   _prevState: { error?: string } | null,
@@ -41,11 +42,11 @@ export async function loginAction(
   }
 
   resetLoginRateLimit(rateKey);
-  redirect("/admin");
+  redirect(adminPath());
 }
 
 export async function logoutAction(): Promise<void> {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect("/login");
+  redirect(loginPath());
 }

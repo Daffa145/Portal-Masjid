@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { RbacMatrix } from "@/components/admin/rbac-matrix";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
@@ -7,7 +8,7 @@ export default async function AdminRbacPage() {
   try {
     await requirePermission(PERMISSIONS.RBAC_MANAGE);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const supabase = await createClient();

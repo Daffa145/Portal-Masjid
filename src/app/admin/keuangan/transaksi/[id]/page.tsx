@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, FileText } from "lucide-react";
@@ -19,7 +20,7 @@ export default async function FinanceTransactionDetailPage({
     const auth = await requirePermission(PERMISSIONS.FINANCE_VIEW);
     permissions = auth.permissions;
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const { id } = await params;
@@ -76,7 +77,7 @@ export default async function FinanceTransactionDetailPage({
 
       <div>
         <Link
-          href="/admin/keuangan/transaksi"
+          href={adminPath("/keuangan/transaksi")}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
         >
           <ArrowLeft className="h-3.5 w-3.5" />

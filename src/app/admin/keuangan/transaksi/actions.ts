@@ -1,4 +1,5 @@
 "use server";
+import { adminPath } from "@/lib/paths";
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -154,7 +155,7 @@ export async function createFinanceTransactionAction(
 
   revalidatePath("/admin/keuangan");
   revalidatePath("/admin/keuangan/transaksi");
-  redirect("/admin/keuangan/transaksi");
+  redirect(adminPath("/keuangan/transaksi"));
 }
 
 export async function updateFinanceTransactionAction(formData: FormData): Promise<void> {
@@ -213,7 +214,7 @@ export async function updateFinanceTransactionAction(formData: FormData): Promis
     },
   });
 
-  revalidatePath(`/admin/keuangan/transaksi/${id}`);
+  revalidatePath(`${adminPath("/keuangan/transaksi/${id}")}`);
   revalidatePath("/admin/keuangan/transaksi");
 }
 
@@ -245,7 +246,7 @@ export async function voidFinanceTransactionAction(
     metadata: { reason },
   });
 
-  revalidatePath(`/admin/keuangan/transaksi/${id}`);
+  revalidatePath(`${adminPath("/keuangan/transaksi/${id}")}`);
   revalidatePath("/admin/keuangan/transaksi");
   revalidatePath("/admin/keuangan");
   return {};

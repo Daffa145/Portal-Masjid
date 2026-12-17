@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { FinanceNav } from "@/components/admin/finance-nav";
@@ -28,7 +29,7 @@ export default async function FinanceCategoriesPage({
     const auth = await requirePermission(PERMISSIONS.FINANCE_VIEW);
     permissions = auth.permissions;
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const resolvedParams = await searchParams;
@@ -177,7 +178,7 @@ export default async function FinanceCategoriesPage({
           totalCount={totalCount}
           from={from}
           to={to}
-          baseHref="/admin/keuangan/kategori?"
+          baseHref={adminPath("/keuangan/kategori?")}
           itemLabel="kategori"
         />
       </div>

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { LogoSlotCard } from "@/components/admin/logo-slot-card";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
@@ -8,7 +9,7 @@ export default async function AdminLogosPage() {
   try {
     await requirePermission(PERMISSIONS.LOGOS_MANAGE);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const logos = await getAllSiteLogos();

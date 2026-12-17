@@ -1,3 +1,4 @@
+import { adminPath, loginPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { FinanceNav } from "@/components/admin/finance-nav";
 import {
@@ -24,11 +25,11 @@ export default async function FinanceDonationInfoPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
+  if (!user) redirect(loginPath());
 
   const perms = await getUserPermissions(user.id);
   const canView = perms.has(PERMISSIONS.FINANCE_VIEW) || perms.has(PERMISSIONS.DONATION_MANAGE);
-  if (!canView) redirect("/admin");
+  if (!canView) redirect(adminPath());
 
   const canManage =
     perms.has(PERMISSIONS.DONATION_MANAGE) || perms.has(PERMISSIONS.FINANCE_MANAGE_FUNDS);

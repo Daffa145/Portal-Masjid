@@ -1,8 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  buildAdminPath,
+  matchSecretPath,
+  resolvePathConfig,
+  sanitizeRedirectPath,
+} from "@/lib/paths";
 
-function applySecurityHeaders(response: NextResponse, pathname: string): NextResponse {
-  const isAdminOrLogin = pathname.startsWith("/admin") || pathname.startsWith("/login");
+function applySecurityHeaders(response: NextResponse, internalPathname: string): NextResponse {
+  const isAdminOrLogin =
+    internalPathname.startsWith("/admin") || internalPathname.startsWith("/login");
 
   if (isAdminOrLogin) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
@@ -31,18 +38,42 @@ function applySecurityHeaders(response: NextResponse, pathname: string): NextRes
   return response;
 }
 
-export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-  const host = request.headers.get("host") ?? "";
-  const isBackportal = host.startsWith("backportal.");
+function notFoundResponse(internalPathname = "/admin"): NextResponse {
+  return applySecurityHeaders(
+    new NextResponse("Not Found", { status: 404 }),
+    internalPathname
+  );
+}
 
-  // Di domain publik utama, sembunyikan /login dan /admin
-  if (!isBackportal && (pathname.startsWith("/login") || pathname.startsWith("/admin"))) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/", request.url)),
-      pathname
-    );
+export async function proxy(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+
+  if (pathname.startsWith("/api/")) {
+    return applySecurityHeaders(NextResponse.next({ request }), pathname);
   }
+
+  const config = resolvePathConfig();
+  const directAdmin = matchSecretPath(pathname, "admin");
+  const directLogin = matchSecretPath(pathname, "login");
+
+  if (!config.valid) {
+    console.error("[proxy] Konfigurasi path rahasia tidak valid:", config.reason);
+    if (directAdmin.matched || directLogin.matched) {
+      return notFoundResponse(directAdmin.matched ? "/admin" : "/login");
+    }
+    return applySecurityHeaders(NextResponse.next({ request }), pathname);
+  }
+
+  // Blokir akses langsung ke /admin atau /login saat slug rahasia aktif
+  if (config.adminSlug !== "admin" && directAdmin.matched) {
+    return notFoundResponse("/admin");
+  }
+  if (config.loginSlug !== "login" && directLogin.matched) {
+    return notFoundResponse("/login");
+  }
+
+  const adminMatch = matchSecretPath(pathname, config.adminSlug);
+  const loginMatch = matchSecretPath(pathname, config.loginSlug);
 
   let response = NextResponse.next({ request });
 
@@ -50,11 +81,13 @@ export async function proxy(request: NextRequest) {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!url || !anonKey) {
-    if (pathname.startsWith("/admin")) {
-      return applySecurityHeaders(
-        NextResponse.redirect(new URL("/login", request.url)),
-        pathname
-      );
+    if (adminMatch.matched) {
+      const loginUrl = new URL(`/${config.loginSlug}`, request.url);
+      return applySecurityHeaders(NextResponse.redirect(loginUrl), "/login");
+    }
+    if (loginMatch.matched) {
+      const rewriteUrl = new URL(`/login${search}`, request.url);
+      return applySecurityHeaders(NextResponse.rewrite(rewriteUrl, { request }), "/login");
     }
     return applySecurityHeaders(response, pathname);
   }
@@ -78,17 +111,38 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (pathname.startsWith("/admin") && !user) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
-    return applySecurityHeaders(NextResponse.redirect(loginUrl), pathname);
+  if (adminMatch.matched && !user) {
+    const safeNext = sanitizeRedirectPath(
+      `${pathname}${search}`,
+      buildAdminPath(config.adminSlug)
+    );
+    const loginUrl = new URL(`/${config.loginSlug}`, request.url);
+    loginUrl.searchParams.set("next", safeNext);
+    return applySecurityHeaders(NextResponse.redirect(loginUrl), "/login");
   }
 
-  if (pathname === "/login" && user) {
-    return applySecurityHeaders(
-      NextResponse.redirect(new URL("/admin", request.url)),
-      pathname
-    );
+  if (loginMatch.matched && user) {
+    const adminUrl = new URL(buildAdminPath(config.adminSlug), request.url);
+    return applySecurityHeaders(NextResponse.redirect(adminUrl), "/admin");
+  }
+
+  if (adminMatch.matched) {
+    const internalAdminPath = `/admin${adminMatch.rest}`;
+    const rewriteUrl = new URL(`${internalAdminPath}${search}`, request.url);
+    const rewriteResponse = NextResponse.rewrite(rewriteUrl, { request });
+    response.cookies.getAll().forEach((cookie) => {
+      rewriteResponse.cookies.set(cookie);
+    });
+    return applySecurityHeaders(rewriteResponse, internalAdminPath);
+  }
+
+  if (loginMatch.matched) {
+    const rewriteUrl = new URL(`/login${search}`, request.url);
+    const rewriteResponse = NextResponse.rewrite(rewriteUrl, { request });
+    response.cookies.getAll().forEach((cookie) => {
+      rewriteResponse.cookies.set(cookie);
+    });
+    return applySecurityHeaders(rewriteResponse, "/login");
   }
 
   // Blokir akses langsung lewat URL jika menu navbar publik dinonaktifkan
@@ -119,5 +173,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+  ],
 };

@@ -1,3 +1,4 @@
+import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { DeleteIconButton } from "@/components/admin/icon-action-buttons";
@@ -15,7 +16,7 @@ export default async function AdminFeedbackPage({
   try {
     await requirePermission(PERMISSIONS.SETTINGS_MANAGE);
   } catch {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const params = await searchParams;
@@ -99,7 +100,7 @@ export default async function AdminFeedbackPage({
             totalCount={totalCount}
             from={from}
             to={to}
-            baseHref="/admin/feedback?"
+            baseHref={adminPath("/feedback?")}
             itemLabel="masukan"
           />
         </div>

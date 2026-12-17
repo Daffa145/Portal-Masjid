@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/admin/admin-shell";
 import { getUserPermissions } from "@/lib/auth/permissions";
 import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
+import { loginPath, resolvePathConfig } from "@/lib/paths";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -21,9 +22,10 @@ export default async function AdminLayout({
   } = await supabase.auth.getUser();
 
   if (!user) {
-    redirect("/login");
+    redirect(loginPath());
   }
 
+  const pathCfg = resolvePathConfig();
   const [permissions, settings, logos] = await Promise.all([
     getUserPermissions(user.id),
     getSiteSettings(),
@@ -32,6 +34,7 @@ export default async function AdminLayout({
 
   return (
     <AdminShell
+      adminSlug={pathCfg.adminSlug}
       mosqueName={settings.mosque_name}
       logos={logos}
       permissions={Array.from(permissions)}

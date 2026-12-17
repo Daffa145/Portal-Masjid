@@ -1,3 +1,4 @@
+import { adminPath, loginPath } from "@/lib/paths";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import AdminAnnouncementsPage from "@/app/admin/announcements/page";
@@ -28,7 +29,7 @@ export default async function AdminSiteSettingsPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) redirect("/login");
+  if (!user) redirect(loginPath());
 
   const permissions = await getUserPermissions(user.id);
   const canManageSettings = permissions.has(PERMISSIONS.SETTINGS_MANAGE);
@@ -48,7 +49,7 @@ export default async function AdminSiteSettingsPage({
   ].filter((t) => t.allowed);
 
   if (tabs.length === 0) {
-    redirect("/admin");
+    redirect(adminPath());
   }
 
   const { tab } = await searchParams;
@@ -85,7 +86,7 @@ export default async function AdminSiteSettingsPage({
           return (
             <Link
               key={t.key}
-              href={`/admin/settings?tab=${t.key}`}
+              href={adminPath(`/settings?tab=${t.key}`)}
               className={`rounded-lg px-3.5 py-2 text-sm font-medium transition-colors ${
                 isActive
                   ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"
