@@ -11,7 +11,7 @@ export default async function AdminNavbarPage() {
   } catch {
     redirect(adminPath());
   }
-
+8
   const supabase = await createClient();
   const { data: items } = await supabase
     .from("site_nav_items")

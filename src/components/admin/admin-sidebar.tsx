@@ -11,6 +11,7 @@ import {
   PanelTop,
   MessageSquareHeart,
   Users,
+  History,
 } from "lucide-react";
 import { useAdminPath } from "@/components/admin/admin-path-context";
 import { SiteLogo } from "@/components/logo/site-logo";
@@ -81,6 +82,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     subPath: "/rbac",
     icon: ShieldCheck,
     requiredPermission: PERMISSIONS.RBAC_MANAGE,
+  },
+  {
+    label: "Log Aktivitas",
+    subPath: "/logs",
+    icon: History,
+    requiredPermission: [PERMISSIONS.RBAC_MANAGE, PERMISSIONS.USERS_MANAGE],
   },
 ];
 
