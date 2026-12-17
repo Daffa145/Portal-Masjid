@@ -3,6 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { logActivity } from "@/lib/audit/logger";
 import { PERMISSIONS, PermissionError, getUserPermissions } from "@/lib/auth/permissions";
+import {
+  hasDangerousDoubleExtension,
+  validateFileMagicBytes,
+} from "@/lib/storage/upload-validation";
 import { createClient } from "@/lib/supabase/server";
 
 const ALLOWED_TYPES: Record<string, string> = {
@@ -31,9 +35,12 @@ async function uploadQrisFile(
   file: File
 ): Promise<string | null> {
   const ext = ALLOWED_TYPES[file.type];
-  if (!ext || file.size <= 0 || file.size > MAX_BYTES) return null;
+  if (!ext || file.size <= 0 || file.size > MAX_BYTES || hasDangerousDoubleExtension(file.name)) {
+    return null;
+  }
 
   const buffer = Buffer.from(await file.arrayBuffer());
+  if (!validateFileMagicBytes(buffer, file.type)) return null;
   const filePath = `qris/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   const { error } = await supabase.storage.from("donation-qris").upload(filePath, buffer, {

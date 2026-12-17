@@ -8,6 +8,8 @@ import AdminPostsPage from "@/app/admin/posts/page";
 import AdminProfileAndBoardPage from "@/app/admin/profile/page";
 import { LogoSlotCard } from "@/components/admin/logo-slot-card";
 import { SiteSettingsForm } from "@/components/admin/site-settings-form";
+import { ThemeColorsForm } from "@/components/admin/theme-colors-form";
+import { getThemeColorHistory, getThemeColors } from "@/lib/theme/server";
 import { PERMISSIONS, getUserPermissions } from "@/lib/auth/permissions";
 import { LOGO_SLOTS } from "@/lib/logos/registry";
 import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
@@ -34,6 +36,7 @@ export default async function AdminSiteSettingsPage({
   const permissions = await getUserPermissions(user.id);
   const canManageSettings = permissions.has(PERMISSIONS.SETTINGS_MANAGE);
   const canManageLogos = permissions.has(PERMISSIONS.LOGOS_MANAGE);
+  const canManageTheme = permissions.has(PERMISSIONS.THEME_MANAGE);
   const canPosts = permissions.has(PERMISSIONS.POSTS_CREATE);
   const canAnnouncements = permissions.has(PERMISSIONS.ANNOUNCEMENTS_MANAGE);
   const canEvents = permissions.has(PERMISSIONS.EVENTS_MANAGE);
@@ -46,6 +49,7 @@ export default async function AdminSiteSettingsPage({
     { key: "kegiatan", label: "Kegiatan & Kajian", allowed: canEvents },
     { key: "galeri", label: "Galeri", allowed: canGallery },
     { key: "profil", label: "Profil & Pengurus", allowed: canManageSettings },
+    { key: "tema", label: "Tema & Warna", allowed: canManageTheme },
   ].filter((t) => t.allowed);
 
   if (tabs.length === 0) {
@@ -58,6 +62,11 @@ export default async function AdminSiteSettingsPage({
   const [settings, logos] =
     activeTab === "identitas"
       ? await Promise.all([getSiteSettings(), getAllSiteLogos()])
+      : [null, []];
+
+  const [themeColors, themeHistory] =
+    activeTab === "tema"
+      ? await Promise.all([getThemeColors(), getThemeColorHistory()])
       : [null, []];
 
   const mainSlot = LOGO_SLOTS.find((s) => s.key === "header") ?? LOGO_SLOTS[0];
@@ -131,6 +140,9 @@ export default async function AdminSiteSettingsPage({
       {activeTab === "kegiatan" && <AdminEventsPage searchParams={searchParams} embedded />}
       {activeTab === "galeri" && <AdminGalleryPage searchParams={searchParams} embedded />}
       {activeTab === "profil" && <AdminProfileAndBoardPage searchParams={searchParams} embedded />}
+      {activeTab === "tema" && themeColors && (
+        <ThemeColorsForm initial={themeColors} history={themeHistory} />
+      )}
     </div>
   );
 }

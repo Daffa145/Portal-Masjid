@@ -7,6 +7,7 @@ export const PERMISSIONS = {
   DONATION_MANAGE: "donation.manage",
   LOGOS_MANAGE: "logos.manage",
   SETTINGS_MANAGE: "settings.manage",
+  THEME_MANAGE: "theme.manage",
   PRAYER_MANAGE: "prayer.manage",
   USERS_MANAGE: "users.manage",
   RBAC_MANAGE: "rbac.manage",

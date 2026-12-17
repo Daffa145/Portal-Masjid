@@ -1,5 +1,6 @@
 import { PublicFooter } from "@/components/public/public-footer";
 import { PublicHeader } from "@/components/public/public-header";
+import { VisitorTracker } from "@/components/public/visitor-tracker";
 import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
 
@@ -23,6 +24,7 @@ export default async function PublicLayout({
 
   return (
     <div className="flex min-h-screen flex-col">
+      <VisitorTracker />
       <PublicHeader mosqueName={settings.mosque_name} logos={logos} navItems={navItems} />
       <main className="flex-1">{children}</main>
       <PublicFooter settings={settings} logos={logos} />

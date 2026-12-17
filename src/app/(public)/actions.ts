@@ -1,6 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { checkRateLimit } from "@/lib/auth/rate-limit";
 import { createClient } from "@/lib/supabase/server";
 
 export interface FeedbackActionResult {
@@ -18,6 +20,15 @@ export async function submitFeedbackAction(
   _prevState: FeedbackActionResult | null,
   formData: FormData
 ): Promise<FeedbackActionResult> {
+  const hdrs = await headers();
+  const ip = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const limit = checkRateLimit("feedback", ip, 5, 10 * 60 * 1000);
+  if (!limit.allowed) {
+    return {
+      error: `Terlalu banyak kiriman. Silakan tunggu ${Math.ceil(limit.retryAfterSeconds / 60)} menit.`,
+    };
+  }
+
   const name = String(formData.get("name") ?? "").trim();
   const message = String(formData.get("message") ?? "").trim();
 

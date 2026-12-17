@@ -4,6 +4,8 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
 import { resolveLogoWithFallback } from "@/lib/logos/resolve";
+import { buildThemeCssVariables } from "@/lib/theme/colors";
+import { getThemeColors } from "@/lib/theme/server";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -46,15 +48,19 @@ const themeInitScript = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const themeColors = await getThemeColors();
+  const customThemeCss = buildThemeCssVariables(themeColors);
+
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <style id="custom-theme-vars" dangerouslySetInnerHTML={{ __html: customThemeCss }} />
       </head>
       <body className={jakarta.className}>
         <ThemeProvider>{children}</ThemeProvider>

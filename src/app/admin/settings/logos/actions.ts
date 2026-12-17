@@ -5,6 +5,10 @@ import { logActivity } from "@/lib/audit/logger";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
 import { getLogoSlot, LogoVariant } from "@/lib/logos/registry";
 import { sanitizeSvg, validateLogoUpload } from "@/lib/logos/validation";
+import {
+  hasDangerousDoubleExtension,
+  validateFileMagicBytes,
+} from "@/lib/storage/upload-validation";
 import { createClient } from "@/lib/supabase/server";
 
 const MIME_TO_EXT: Record<string, string> = {
@@ -28,6 +32,9 @@ export async function uploadLogoAction(formData: FormData): Promise<{ error?: st
   if (!slot) return { error: "Slot logo tidak dikenal." };
   if (!slot.variants.includes(variant)) return { error: "Varian logo tidak valid untuk slot ini." };
   if (!file) return { error: "File logo wajib dipilih." };
+  if (hasDangerousDoubleExtension(file.name)) {
+    return { error: "Nama file tidak diizinkan (ekstensi ganda berbahaya)." };
+  }
 
   const validation = validateLogoUpload({
     slot,
@@ -42,6 +49,9 @@ export async function uploadLogoAction(formData: FormData): Promise<{ error?: st
   }
 
   let fileBuffer: Buffer = Buffer.from(await file.arrayBuffer());
+  if (!validateFileMagicBytes(fileBuffer, file.type)) {
+    return { error: "Isi file tidak cocok dengan tipe gambar yang dipilih." };
+  }
   if (file.type === "image/svg+xml") {
     const sanitized = sanitizeSvg(fileBuffer.toString("utf-8"));
     fileBuffer = Buffer.from(sanitized, "utf-8");

@@ -8,6 +8,9 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
+    "test:security": "vitest run src/__tests__/security-controls.test.ts src/__tests__/route-protection.test.ts src/__tests__/permissions.test.ts src/__tests__/logo-validation.test.ts src/__tests__/finance-validation.test.ts src/__tests__/no-hardcoded-admin-paths.test.ts",
+    "security:audit": "npm audit --audit-level=moderate",
+    "security:secrets": "node scripts/check-secrets.mjs",
     "seed:admin": "tsx scripts/seed-super-admin.ts"
   },
   "keywords": [],

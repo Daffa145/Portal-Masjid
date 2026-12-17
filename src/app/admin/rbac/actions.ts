@@ -127,6 +127,31 @@ export async function assignUserRoleAction(params: {
     });
     if (error) return { error: error.message };
   } else {
+    const { data: targetRole } = await supabase
+      .from("roles")
+      .select("name")
+      .eq("id", params.roleId)
+      .single();
+
+    if (targetRole?.name === "super_admin") {
+      const { data: holders } = await supabase
+        .from("user_roles")
+        .select("user_id, profiles!inner(is_active)")
+        .eq("role_id", params.roleId);
+
+      const activeHolders = (holders ?? []).filter(
+        (h) => (h.profiles as unknown as { is_active?: boolean } | null)?.is_active === true
+      );
+
+      const removingLastActive =
+        activeHolders.length <= 1 &&
+        activeHolders.some((h) => h.user_id === params.targetUserId);
+
+      if (removingLastActive) {
+        return { error: "Minimal harus ada satu pengguna aktif dengan role super_admin." };
+      }
+    }
+
     const { error } = await supabase
       .from("user_roles")
       .delete()

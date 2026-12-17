@@ -84,13 +84,20 @@ export function sanitizeSvg(svgContent: string): string {
   cleaned = cleaned.replace(/<iframe\b[^>]*>[\s\S]*?<\/iframe>/gi, "");
   cleaned = cleaned.replace(/<object\b[^>]*>[\s\S]*?<\/object>/gi, "");
   cleaned = cleaned.replace(/<embed\b[^>]*\/?>/gi, "");
+  cleaned = cleaned.replace(/<(animate|animateTransform|animateMotion|set)\b[^>]*\/?>/gi, "");
+  cleaned = cleaned.replace(/<use\b[^>]*(?:href|xlink:href)\s*=\s*(?:"\s*(?:https?:|data:)[^"]*"|'\s*(?:https?:|data:)[^']*')[^>]*\/?>/gi, "");
 
-  // Hapus atribut event handler (onload, onclick, onerror, dll.)
+  // Hapus <style> yang mengandung ekspresi berbahaya
+  cleaned = cleaned.replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, (block) =>
+    /javascript:|expression\s*\(|@import/i.test(block) ? "" : block
+  );
+
+  // Hapus atribut event handler (onload, onclick, onerror, onbegin, dll.)
   cleaned = cleaned.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "");
 
-  // Hapus javascript: atau vbscript: pada href / xlink:href / src
+  // Hapus javascript:, vbscript:, atau data:text/html / data:image/svg+xml pada href / xlink:href / src
   cleaned = cleaned.replace(
-    /(href|xlink:href|src)\s*=\s*(?:"\s*(?:javascript|vbscript):[^"]*"|'\s*(?:javascript|vbscript):[^']*')/gi,
+    /(href|xlink:href|src)\s*=\s*(?:"\s*(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml))[^"]*"|'\s*(?:javascript:|vbscript:|data:\s*(?:text\/html|image\/svg\+xml))[^']*')/gi,
     '$1=""'
   );
 

@@ -12,6 +12,10 @@ import {
   validateFinanceAmount,
 } from "@/lib/finance/validation";
 import { createClient } from "@/lib/supabase/server";
+import {
+  hasDangerousDoubleExtension,
+  validateFileMagicBytes,
+} from "@/lib/storage/upload-validation";
 
 const MIME_TO_EXT: Record<string, string> = {
   "image/jpeg": "jpg",
@@ -121,13 +125,17 @@ export async function createFinanceTransactionAction(
     for (const file of files) {
       if (
         !ALLOWED_ATTACHMENT_TYPES.includes(file.type as (typeof ALLOWED_ATTACHMENT_TYPES)[number]) ||
-        file.size > MAX_ATTACHMENT_BYTES
+        file.size > MAX_ATTACHMENT_BYTES ||
+        hasDangerousDoubleExtension(file.name)
       ) {
         continue;
       }
       const ext = MIME_TO_EXT[file.type] ?? "bin";
       const filePath = `finance/${year}/${month}/${txId}/${crypto.randomUUID()}.${ext}`;
       const buffer = Buffer.from(await file.arrayBuffer());
+      if (!validateFileMagicBytes(buffer, file.type)) {
+        continue;
+      }
 
       const { error: upErr } = await supabase.storage
         .from("finance-attachments")
