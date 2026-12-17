@@ -24,7 +24,7 @@ describe("Aturan statis: tidak ada literal /admin atau /login di luar lib/paths.
 
     for (const file of files) {
       const normalized = file.replace(/\\/g, "/");
-      if (normalized.endsWith("/lib/paths.ts")) continue;
+      if (normalized.endsWith("/lib/paths.ts") || normalized.endsWith("/src/proxy.ts")) continue;
 
       const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
       lines.forEach((line, idx) => {

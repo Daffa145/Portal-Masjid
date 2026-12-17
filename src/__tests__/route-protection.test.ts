@@ -18,7 +18,7 @@ vi.mock("@supabase/ssr", () => ({
   }),
 }));
 
-import { proxy } from "../../proxy";
+import { proxy } from "../proxy";
 
 describe("Proteksi path rahasia di proxy.ts", () => {
   beforeEach(() => {
