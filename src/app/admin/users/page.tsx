@@ -31,12 +31,17 @@ export default async function AdminUsersPage() {
   }
 
   const rolesByUser = new Map<string, string[]>();
+  const roleIdsByUser = new Map<string, string[]>();
   for (const ur of userRolesRes.data ?? []) {
     const name = roleNameById.get(ur.role_id);
     if (!name) continue;
     const list = rolesByUser.get(ur.user_id) ?? [];
     list.push(name);
     rolesByUser.set(ur.user_id, list);
+
+    const idList = roleIdsByUser.get(ur.user_id) ?? [];
+    idList.push(ur.role_id);
+    roleIdsByUser.set(ur.user_id, idList);
   }
 
   const users: AdminUserItem[] = (profilesRes.data ?? []).map((p) => ({
@@ -46,6 +51,7 @@ export default async function AdminUsersPage() {
     is_active: p.is_active,
     created_at: p.created_at,
     roles: rolesByUser.get(p.id) ?? [],
+    roleIds: roleIdsByUser.get(p.id) ?? [],
   }));
 
   const assignableRoles = (rolesRes.data ?? []).filter(

@@ -1,11 +1,25 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
-import { Plus, Shield, UserCheck, UserPlus, Users, UserX, X } from "lucide-react";
+import { useActionState, useEffect, useState, useTransition } from "react";
+import {
+  Pencil,
+  Plus,
+  Save,
+  Search,
+  Shield,
+  Trash2,
+  UserCheck,
+  UserPlus,
+  Users,
+  UserX,
+  X,
+} from "lucide-react";
 import { ToggleSwitch } from "@/components/admin/toggle-switch";
 import {
   createAdminUserAction,
+  deleteAdminUserAction,
   toggleUserActiveAction,
+  updateAdminUserAction,
   type UserActionResult,
 } from "@/app/admin/users/actions";
 
@@ -16,6 +30,7 @@ export interface AdminUserItem {
   is_active: boolean;
   created_at: string;
   roles: string[];
+  roleIds: string[];
 }
 
 interface RoleOption {
@@ -36,20 +51,60 @@ export function UsersManager({
   roles: RoleOption[];
   currentUserId: string;
 }) {
-  const [showModal, setShowModal] = useState(false);
-  const [state, formAction, isPending] = useActionState<UserActionResult | null, FormData>(
-    createAdminUserAction,
-    null
-  );
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [editingUser, setEditingUser] = useState<AdminUserItem | null>(null);
+  const [deletingUser, setDeletingUser] = useState<AdminUserItem | null>(null);
+  const [query, setQuery] = useState("");
+  const [feedback, setFeedback] = useState<UserActionResult | null>(null);
+  const [isDeleting, startDeleteTransition] = useTransition();
+
+  const [createState, createFormAction, isCreating] = useActionState<
+    UserActionResult | null,
+    FormData
+  >(createAdminUserAction, null);
+
+  const [editState, editFormAction, isUpdating] = useActionState<
+    UserActionResult | null,
+    FormData
+  >(updateAdminUserAction, null);
 
   useEffect(() => {
-    if (state?.success) {
-      setShowModal(false);
+    if (createState?.success) {
+      setShowCreateModal(false);
+      setFeedback({ success: createState.success });
     }
-  }, [state?.success]);
+  }, [createState]);
+
+  useEffect(() => {
+    if (editState?.success) {
+      setEditingUser(null);
+      setFeedback({ success: editState.success });
+    }
+  }, [editState]);
+
+  const trimmed = query.trim().toLowerCase();
+  const filteredUsers = trimmed
+    ? users.filter(
+        (u) =>
+          u.full_name.toLowerCase().includes(trimmed) ||
+          u.email.toLowerCase().includes(trimmed) ||
+          u.roles.some((r) => r.toLowerCase().includes(trimmed))
+      )
+    : users;
 
   const activeCount = users.filter((u) => u.is_active).length;
   const inactiveCount = users.length - activeCount;
+
+  function confirmDelete() {
+    if (!deletingUser) return;
+    const fd = new FormData();
+    fd.set("userId", deletingUser.id);
+    startDeleteTransition(async () => {
+      const res = await deleteAdminUserAction(fd);
+      setFeedback(res);
+      setDeletingUser(null);
+    });
+  }
 
   return (
     <div className="space-y-6">
@@ -57,13 +112,16 @@ export function UsersManager({
         <div>
           <h1 className="text-2xl font-bold text-[var(--text-primary)]">Akun Pengurus</h1>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
-            Buat akun pengurus baru dan kelola status aktif akun yang dapat mengakses portal admin.
+            Tambah, ubah, aktifkan/nonaktifkan, atau hapus akun pengurus portal admin.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => setShowModal(true)}
+          onClick={() => {
+            setFeedback(null);
+            setShowCreateModal(true);
+          }}
           className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-xs font-semibold text-[var(--accent-primary-foreground)] transition hover:bg-[var(--accent-primary-hover)]"
         >
           <UserPlus className="h-4 w-4" />
@@ -71,9 +129,29 @@ export function UsersManager({
         </button>
       </div>
 
-      {state?.success && (
-        <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-600 dark:text-emerald-300">
-          {state.success}
+      {feedback?.success && (
+        <div className="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs font-medium text-emerald-600 dark:text-emerald-300">
+          <span>{feedback.success}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="opacity-70 hover:opacity-100"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {feedback?.error && (
+        <div className="flex items-center justify-between rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs font-medium text-red-600 dark:text-red-300">
+          <span>{feedback.error}</span>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="opacity-70 hover:opacity-100"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
         </div>
       )}
 
@@ -112,10 +190,30 @@ export function UsersManager({
 
       {/* Tabel Daftar Pengurus */}
       <section className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">
-        <div className="border-b border-[var(--border-subtle)] px-5 py-4">
+        <div className="flex flex-col gap-3 border-b border-[var(--border-subtle)] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold text-[var(--text-primary)]">
-            Daftar Akun Pengurus ({users.length})
+            Daftar Akun Pengurus ({filteredUsers.length})
           </h2>
+
+          <div className="flex w-full max-w-xs items-center gap-2 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-1.5">
+            <Search className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Cari nama, email, atau role..."
+              className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery("")}
+                className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -126,11 +224,12 @@ export function UsersManager({
                 <th className="px-4 py-3">Role</th>
                 <th className="px-4 py-3">Terdaftar</th>
                 <th className="px-4 py-3 text-center">Status</th>
-                <th className="px-5 py-3 text-right">Aktif / Nonaktif</th>
+                <th className="px-4 py-3 text-center">Aktif</th>
+                <th className="px-5 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
-              {users.map((u) => {
+              {filteredUsers.map((u) => {
                 const isSelf = u.id === currentUserId;
                 return (
                   <tr key={u.id} className="hover:bg-[var(--bg-secondary)]/40">
@@ -180,9 +279,9 @@ export function UsersManager({
                         {u.is_active ? "Aktif" : "Nonaktif"}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-right">
+                    <td className="px-4 py-3.5 text-center">
                       {isSelf ? (
-                        <span className="text-xs text-[var(--text-muted)]">Akun aktif Anda</span>
+                        <span className="text-xs text-[var(--text-muted)]">—</span>
                       ) : (
                         <form action={toggleUserActiveAction} className="inline-flex">
                           <input type="hidden" name="userId" value={u.id} />
@@ -198,22 +297,59 @@ export function UsersManager({
                         </form>
                       )}
                     </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFeedback(null);
+                            setEditingUser(u);
+                          }}
+                          title={`Edit ${u.email}`}
+                          aria-label={`Edit ${u.email}`}
+                          className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-secondary)] transition hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        {!isSelf && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setFeedback(null);
+                              setDeletingUser(u);
+                            }}
+                            title={`Hapus ${u.email}`}
+                            aria-label={`Hapus ${u.email}`}
+                            className="rounded-lg border border-[var(--border-subtle)] p-1.5 text-[var(--text-muted)] transition hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 );
               })}
+              {filteredUsers.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-5 py-8 text-center text-xs text-[var(--text-muted)]">
+                    Tidak ada akun pengurus yang cocok dengan pencarian.
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </section>
 
       {/* Modal Tambah Pengurus */}
-      {showModal && (
+      {showCreateModal && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-user-title"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
-          onClick={() => setShowModal(false)}
+          onClick={() => setShowCreateModal(false)}
         >
           <div
             className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
@@ -225,17 +361,17 @@ export function UsersManager({
               </h2>
               <button
                 type="button"
-                onClick={() => setShowModal(false)}
+                onClick={() => setShowCreateModal(false)}
                 className="rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <form action={formAction} className="mt-4 space-y-4">
-              {state?.error && (
+            <form action={createFormAction} className="mt-4 space-y-4">
+              {createState?.error && (
                 <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300">
-                  {state.error}
+                  {createState.error}
                 </div>
               )}
 
@@ -302,21 +438,180 @@ export function UsersManager({
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowModal(false)}
+                  onClick={() => setShowCreateModal(false)}
                   className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  disabled={isPending}
+                  disabled={isCreating}
                   className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-primary-foreground)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>{isPending ? "Menyimpan..." : "Buat Akun"}</span>
+                  <span>{isCreating ? "Menyimpan..." : "Buat Akun"}</span>
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Edit Pengurus */}
+      {editingUser && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-user-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => setEditingUser(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+              <h2 id="edit-user-title" className="text-base font-bold text-[var(--text-primary)]">
+                Edit Akun Pengurus
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                className="rounded-lg p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <form key={editingUser.id} action={editFormAction} className="mt-4 space-y-4">
+              <input type="hidden" name="targetUserId" value={editingUser.id} />
+
+              {editState?.error && (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300">
+                  {editState.error}
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Nama Lengkap
+                </label>
+                <input
+                  type="text"
+                  name="fullName"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  defaultValue={editingUser.full_name}
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Email Pengurus
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  defaultValue={editingUser.email}
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Kata Sandi Baru (opsional)
+                </label>
+                <input
+                  type="password"
+                  name="password"
+                  minLength={8}
+                  placeholder="Kosongkan jika tidak ingin mengubah"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-[var(--text-secondary)]">
+                  Role Pengurus
+                </label>
+                <select
+                  name="roleId"
+                  defaultValue={editingUser.roleIds[0] ?? ""}
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-primary)] px-3.5 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
+                >
+                  <option value="">— Tanpa role —</option>
+                  {roles.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {formatRoleLabel(r.name)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isUpdating}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-semibold text-[var(--accent-primary-foreground)] transition hover:bg-[var(--accent-primary-hover)] disabled:opacity-60"
+                >
+                  <Save className="h-3.5 w-3.5" />
+                  <span>{isUpdating ? "Menyimpan..." : "Simpan Perubahan"}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Konfirmasi Hapus */}
+      {deletingUser && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-user-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          onClick={() => setDeletingUser(null)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 id="delete-user-title" className="text-base font-bold text-[var(--text-primary)]">
+              Hapus Akun Pengurus?
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+              Akun <strong className="text-[var(--text-primary)]">{deletingUser.email}</strong> akan
+              dihapus permanen dan tidak dapat lagi mengakses portal admin.
+            </p>
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setDeletingUser(null)}
+                disabled={isDeleting}
+                className="rounded-xl border border-[var(--border-subtle)] px-4 py-2 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                disabled={isDeleting}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                <span>{isDeleting ? "Menghapus..." : "Hapus Akun"}</span>
+              </button>
+            </div>
           </div>
         </div>
       )}
