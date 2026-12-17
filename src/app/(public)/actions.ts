@@ -40,6 +40,16 @@ export async function submitFeedbackAction(
   }
 
   const supabase = await createClient();
+  const { data: setting } = await supabase
+    .from("site_settings")
+    .select("feedback_enabled")
+    .eq("id", 1)
+    .single();
+
+  if (setting && setting.feedback_enabled === false) {
+    return { error: "Fitur kritik dan saran sedang dinonaktifkan sementara." };
+  }
+
   const { data, error } = await supabase
     .from("feedbacks")
     .insert({ name, message })

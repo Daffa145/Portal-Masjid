@@ -2,9 +2,11 @@ import { adminPath } from "@/lib/paths";
 import { redirect } from "next/navigation";
 import { AdminPagination } from "@/components/admin/admin-pagination";
 import { DeleteIconButton } from "@/components/admin/icon-action-buttons";
+import { ToggleSwitch } from "@/components/admin/toggle-switch";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
+import { getSiteSettings } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
-import { deleteFeedbackAction } from "./actions";
+import { deleteFeedbackAction, toggleFeedbackSectionAction } from "./actions";
 
 const PAGE_SIZE = 8;
 
@@ -25,22 +27,49 @@ export default async function AdminFeedbackPage({
   const to = from + PAGE_SIZE - 1;
 
   const supabase = await createClient();
-  const { data: feedbacks, count } = await supabase
-    .from("feedbacks")
-    .select("id, name, message, created_at", { count: "exact" })
-    .order("created_at", { ascending: false })
-    .range(from, to);
+  const [{ data: feedbacks, count }, settings] = await Promise.all([
+    supabase
+      .from("feedbacks")
+      .select("id, name, message, created_at", { count: "exact" })
+      .order("created_at", { ascending: false })
+      .range(from, to),
+    getSiteSettings(),
+  ]);
 
   const totalCount = count ?? 0;
   const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[var(--text-primary)]">Kritik &amp; Saran</h1>
-        <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          Daftar masukan jamaah yang dikirim melalui landing page. Data hanya dapat dihapus jika tidak sesuai.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--text-primary)]">Kritik &amp; Saran</h1>
+          <p className="mt-1 text-sm text-[var(--text-secondary)]">
+            Daftar masukan jamaah yang dikirim melalui landing page. Data hanya dapat dihapus jika tidak sesuai.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] px-4 py-2.5">
+          <div className="text-right">
+            <div className="text-xs font-semibold text-[var(--text-primary)]">
+              Tampilkan di Portal
+            </div>
+            <div className="text-[11px] text-[var(--text-muted)]">
+              {settings.feedback_enabled ? "Aktif (Ditampilkan)" : "Nonaktif (Disembunyikan)"}
+            </div>
+          </div>
+          <form action={toggleFeedbackSectionAction} className="inline-flex">
+            <input type="hidden" name="enabled" value={String(settings.feedback_enabled)} />
+            <ToggleSwitch
+              enabled={settings.feedback_enabled}
+              label={
+                settings.feedback_enabled
+                  ? "Nonaktifkan tampilan kritik & saran di portal"
+                  : "Aktifkan tampilan kritik & saran di portal"
+              }
+            />
+          </form>
+        </div>
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)]">

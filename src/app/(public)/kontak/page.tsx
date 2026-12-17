@@ -167,7 +167,9 @@ export default async function KontakPage() {
         </div>
 
         {/* Kritik & Saran Jamaah */}
-        <FeedbackSection initialItems={feedbacksRes.data ?? []} />
+        {settings.feedback_enabled && (
+          <FeedbackSection initialItems={feedbacksRes.data ?? []} />
+        )}
       </div>
     </div>
   );

@@ -24,6 +24,7 @@ export interface SiteSettingsData {
   whatsapp: string;
   latitude: number | null;
   longitude: number | null;
+  feedback_enabled: boolean;
   social_links: {
     instagram?: string;
     youtube?: string;
@@ -40,6 +41,7 @@ const DEFAULT_SETTINGS: SiteSettingsData = {
   whatsapp: "",
   latitude: null,
   longitude: null,
+  feedback_enabled: true,
   social_links: { instagram: "", youtube: "", facebook: "" },
 };
 
@@ -68,6 +70,7 @@ export async function getSiteSettings(): Promise<SiteSettingsData> {
         typeof data.longitude === "number" && Number.isFinite(data.longitude)
           ? data.longitude
           : null,
+      feedback_enabled: data.feedback_enabled !== false,
       social_links: (data.social_links as SiteSettingsData["social_links"]) ?? {},
     };
   } catch {
