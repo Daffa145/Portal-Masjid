@@ -8,9 +8,15 @@ interface LocationMapProps {
   latitude: number;
   longitude: number;
   mosqueName: string;
+  fillHeight?: boolean;
 }
 
-export function LocationMap({ latitude, longitude, mosqueName }: LocationMapProps) {
+export function LocationMap({
+  latitude,
+  longitude,
+  mosqueName,
+  fillHeight = false,
+}: LocationMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
 
@@ -63,16 +69,18 @@ export function LocationMap({ latitude, longitude, mosqueName }: LocationMapProp
   }, [latitude, longitude, mosqueName]);
 
   return (
-    <div className="relative z-0 space-y-2">
+    <div className={`relative z-0 ${fillHeight ? "flex h-full flex-1 flex-col gap-3" : "space-y-2"}`}>
       <div
         ref={containerRef}
-        className="relative z-0 h-44 w-full overflow-hidden rounded-xl border border-[var(--border-subtle)]"
+        className={`relative z-0 w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] ${
+          fillHeight ? "min-h-[340px] flex-1 lg:min-h-[430px]" : "h-44"
+        }`}
       />
       <a
         href={`https://www.google.com/maps?q=${latitude},${longitude}`}
         target="_blank"
         rel="noreferrer"
-        className="inline-block text-xs font-medium text-[var(--accent-primary)] hover:underline"
+        className="inline-block w-fit text-xs font-medium text-[var(--accent-primary)] hover:underline"
       >
         Buka di Google Maps &rarr;
       </a>

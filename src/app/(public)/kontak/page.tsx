@@ -155,6 +155,7 @@ export default async function KontakPage() {
                     latitude={settings.latitude}
                     longitude={settings.longitude}
                     mosqueName={settings.mosque_name}
+                    fillHeight
                   />
                 </div>
               ) : (
