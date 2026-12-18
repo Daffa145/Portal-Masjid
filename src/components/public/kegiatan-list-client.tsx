@@ -1,13 +1,17 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Copy,
   MapPin,
+  MessageCircle,
   Search,
+  Share2,
   Sparkles,
   X,
 } from "lucide-react";
@@ -50,14 +54,27 @@ function formatEventTime(startsAt: string, endsAt?: string | null): string {
 export function KegiatanListClient({
   events,
   initialQuery = "",
+  initialEventId,
 }: {
   events: PublicKegiatanItem[];
   initialQuery?: string;
+  initialEventId?: string;
 }) {
+  const initialTarget = initialEventId ? events.find((e) => e.id === initialEventId) : undefined;
+
   const [query, setQuery] = useState(initialQuery);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
   const [currentPage, setCurrentPage] = useState(1);
-  const [selectedEvent, setSelectedEvent] = useState<PublicKegiatanItem | null>(null);
+  const [selectedEvent, setSelectedEvent] = useState<PublicKegiatanItem | null>(
+    initialTarget ?? null
+  );
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialTarget) {
+      setSelectedEvent(initialTarget);
+    }
+  }, [initialTarget]);
 
   const nowMs = Date.now();
   const trimmed = query.trim().toLowerCase();
@@ -94,6 +111,54 @@ export function KegiatanListClient({
   function handleFilterChange(next: StatusFilter) {
     setStatusFilter(next);
     setCurrentPage(1);
+  }
+
+  function buildShareData(ev: PublicKegiatanItem) {
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
+    const url = `${origin}/kegiatan?event=${ev.id}`;
+    const dateStr = formatEventDate(ev.starts_at);
+    const timeStr = formatEventTime(ev.starts_at, ev.ends_at);
+    const loc = ev.location || "Masjid";
+    const text = `*${ev.title}*\n📅 ${dateStr}\n⏰ ${timeStr}\n📍 ${loc}${
+      ev.description ? `\n\n${ev.description}` : ""
+    }\n\nLihat detail & foto kegiatan:\n${url}`;
+    return { url, text };
+  }
+
+  async function handleNativeShare(ev: PublicKegiatanItem) {
+    const { url, text } = buildShareData(ev);
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        if (ev.image_url && typeof navigator.canShare === "function") {
+          const res = await fetch(ev.image_url).catch(() => null);
+          if (res && res.ok) {
+            const blob = await res.blob();
+            const ext = blob.type.includes("png") ? "png" : "jpg";
+            const file = new File([blob], `kegiatan.${ext}`, { type: blob.type || "image/jpeg" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({ title: ev.title, text, url, files: [file] });
+              return;
+            }
+          }
+        }
+        await navigator.share({ title: ev.title, text, url });
+        return;
+      } catch {
+        // User membatalkan atau browser tidak mendukung file share
+      }
+    }
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+  }
+
+  async function handleCopyShareLink(ev: PublicKegiatanItem) {
+    const { url } = buildShareData(ev);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(ev.id);
+      setTimeout(() => setCopiedId((prev) => (prev === ev.id ? null : prev)), 2000);
+    } catch {
+      // Abaikan jika browser memblokir clipboard
+    }
   }
 
   return (
@@ -211,7 +276,7 @@ export function KegiatanListClient({
                       ? "Akan Datang"
                       : "Selesai"}
                   </span>
-                  <span className="text-[var(--text-muted)]">
+                  <span className="font-medium text-[var(--text-primary)]/80">
                     {formatEventDate(featuredEvent.starts_at)}
                   </span>
                 </div>
@@ -221,13 +286,13 @@ export function KegiatanListClient({
                 </h2>
 
                 {featuredEvent.description && (
-                  <p className="line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                  <p className="line-clamp-3 text-sm font-medium leading-relaxed text-[var(--text-primary)]/90">
                     {featuredEvent.description}
                   </p>
                 )}
               </div>
 
-              <div className="mt-6 space-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs text-[var(--text-secondary)]">
+              <div className="mt-6 space-y-2 border-t border-[var(--border-subtle)] pt-4 text-xs font-medium text-[var(--text-primary)]/85">
                 <div className="flex items-center gap-2">
                   <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
                   <span>{formatEventTime(featuredEvent.starts_at, featuredEvent.ends_at)}</span>
@@ -289,13 +354,13 @@ export function KegiatanListClient({
                         {ev.title}
                       </h3>
                       {ev.description && (
-                        <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        <p className="line-clamp-2 text-xs font-medium leading-relaxed text-[var(--text-primary)]/90">
                           {ev.description}
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-4 space-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-xs text-[var(--text-muted)]">
+                    <div className="mt-4 space-y-1.5 border-t border-[var(--border-subtle)] pt-3 text-xs font-medium text-[var(--text-primary)]/85">
                       <div className="flex items-center gap-1.5">
                         <Clock className="h-3.5 w-3.5 shrink-0 text-[var(--accent-gold)]" />
                         <span>{formatEventTime(ev.starts_at, ev.ends_at)}</span>
@@ -371,29 +436,30 @@ export function KegiatanListClient({
         )}
       </div>
 
-      {/* Modal Detail Kegiatan */}
+      {/* Modal Detail Kegiatan (Tampilan Mewah + Fitur Share) */}
       {selectedEvent && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="kegiatan-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           onClick={() => setSelectedEvent(null)}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-card)] shadow-2xl"
+            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--accent-gold)]/30 bg-[var(--bg-card)] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelectedEvent(null)}
               aria-label="Tutup detail kegiatan"
-              className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white transition hover:bg-black/80"
+              className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/80"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="relative h-56 w-full overflow-hidden bg-[#064e3b] sm:h-64">
+            {/* Hero Gambar dengan Overlay & Badge */}
+            <div className="relative h-64 w-full overflow-hidden bg-[#064e3b] sm:h-72">
               {selectedEvent.image_url ? (
                 <img
                   src={selectedEvent.image_url}
@@ -402,47 +468,121 @@ export function KegiatanListClient({
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#042f24]">
-                  <CalendarDays className="h-14 w-14 text-emerald-200/40" />
+                  <CalendarDays className="h-16 w-16 text-emerald-200/40" />
                 </div>
               )}
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-            </div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
-            <div className="space-y-4 p-6">
-              <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span className="rounded-full bg-[var(--accent-primary)]/10 px-3 py-1 font-semibold text-[var(--accent-primary)]">
-                  {new Date(selectedEvent.starts_at).getTime() >= nowMs
-                    ? "Akan Datang"
-                    : "Selesai"}
+              <div className="absolute bottom-4 left-6 right-6 z-10 flex flex-wrap items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold shadow-sm ${
+                    new Date(selectedEvent.starts_at).getTime() >= nowMs
+                      ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"
+                      : "bg-black/65 text-white/90 backdrop-blur-xs"
+                  }`}
+                >
+                  <Sparkles className="h-3 w-3" />
+                  {new Date(selectedEvent.starts_at).getTime() >= nowMs ? "Akan Datang" : "Selesai"}
                 </span>
-                <span className="text-[var(--text-muted)]">
+                <span className="rounded-full border border-[var(--accent-gold)]/40 bg-black/55 px-3 py-1 text-xs font-medium text-[#f5d08a] backdrop-blur-xs">
                   {formatEventDate(selectedEvent.starts_at)}
                 </span>
               </div>
+            </div>
 
+            {/* Garis Aksen Emas */}
+            <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[var(--accent-gold)] to-transparent opacity-70" />
+
+            <div className="space-y-5 p-6 sm:p-7">
               <h2
                 id="kegiatan-modal-title"
-                className="text-xl font-bold leading-snug text-[var(--text-primary)]"
+                className="text-xl font-bold leading-snug text-[var(--text-primary)] sm:text-2xl"
               >
                 {selectedEvent.title}
               </h2>
 
-              <div className="grid gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-4 text-xs text-[var(--text-secondary)] sm:grid-cols-2">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 shrink-0 text-[var(--accent-gold)]" />
-                  <span>{formatEventTime(selectedEvent.starts_at, selectedEvent.ends_at)}</span>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3.5">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
+                    <Clock className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      Waktu Pelaksanaan
+                    </div>
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">
+                      {formatEventTime(selectedEvent.starts_at, selectedEvent.ends_at)}
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <MapPin className="h-4 w-4 shrink-0 text-[var(--accent-primary)]" />
-                  <span>{selectedEvent.location || "Masjid"}</span>
+
+                <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3.5">
+                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
+                    <MapPin className="h-4 w-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                      Lokasi
+                    </div>
+                    <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                      {selectedEvent.location || "Masjid"}
+                    </div>
+                  </div>
                 </div>
               </div>
 
               {selectedEvent.description && (
-                <p className="whitespace-pre-line text-justify text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {selectedEvent.description}
-                </p>
+                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/40 p-4 sm:p-5">
+                  <p className="whitespace-pre-line text-justify text-sm font-medium leading-relaxed text-[var(--text-primary)]/95">
+                    {selectedEvent.description}
+                  </p>
+                </div>
               )}
+
+              {/* Bar Bagikan */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                  Bagikan info kegiatan ini:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => handleNativeShare(selectedEvent)}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-primary-foreground)] transition hover:bg-[var(--accent-primary-hover)]"
+                  >
+                    <Share2 className="h-3.5 w-3.5" />
+                    <span>Bagikan</span>
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(
+                      buildShareData(selectedEvent).text
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyShareLink(selectedEvent)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
+                  >
+                    {copiedId === selectedEvent.id ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-emerald-500" />
+                        <span>Tersalin</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5" />
+                        <span>Salin Link</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
