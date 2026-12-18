@@ -4,6 +4,7 @@ export const PERMISSIONS = {
   ANNOUNCEMENTS_MANAGE: "announcements.manage",
   EVENTS_MANAGE: "events.manage",
   GALLERY_MANAGE: "gallery.manage",
+  DOA_MANAGE: "doa.manage",
   DONATION_MANAGE: "donation.manage",
   LOGOS_MANAGE: "logos.manage",
   SETTINGS_MANAGE: "settings.manage",

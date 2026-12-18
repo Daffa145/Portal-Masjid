@@ -21,7 +21,6 @@ export async function deleteFeedbackAction(formData: FormData): Promise<void> {
   });
 
   revalidatePath("/admin/feedback");
-  revalidatePath("/kontak");
   revalidatePath("/");
 }
 
@@ -49,6 +48,5 @@ export async function toggleFeedbackSectionAction(formData: FormData): Promise<v
   });
 
   revalidatePath("/admin/feedback");
-  revalidatePath("/kontak");
   revalidatePath("/");
 }

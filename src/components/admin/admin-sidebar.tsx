@@ -12,6 +12,7 @@ import {
   MessageSquareHeart,
   Users,
   History,
+  BookOpen,
 } from "lucide-react";
 import { useAdminPath } from "@/components/admin/admin-path-context";
 import { SiteLogo } from "@/components/logo/site-logo";
@@ -64,6 +65,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     subPath: "/feedback",
     icon: MessageSquareHeart,
     requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
+  },
+  {
+    label: "Doa & Dzikir",
+    subPath: "/doa",
+    icon: BookOpen,
+    requiredPermission: PERMISSIONS.DOA_MANAGE,
   },
   {
     label: "Keuangan",

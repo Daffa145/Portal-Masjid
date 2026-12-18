@@ -32,7 +32,7 @@ const PATH_LABELS: Record<string, string> = {
   "/berita": "Berita & Artikel",
   "/galeri": "Galeri Masjid",
   "/keuangan": "Laporan Keuangan",
-  "/kontak": "Kontak & Saran",
+  "/doa": "Doa & Dzikir",
   "/profil": "Profil Masjid",
 };
 

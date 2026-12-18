@@ -61,7 +61,6 @@ export async function submitFeedbackAction(
   }
 
   revalidatePath("/");
-  revalidatePath("/kontak");
   revalidatePath("/admin/feedback");
 
   return { ok: true, item: data };

@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/galeri",
     "/laporan-keuangan",
     "/profil",
-    "/kontak",
+    "/doa",
   ];
 
   return publicRoutes.map((route) => ({

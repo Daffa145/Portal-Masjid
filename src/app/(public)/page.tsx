@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BookOpen,
   CalendarDays,
   Clock,
   Images,
@@ -11,12 +12,16 @@ import {
 } from "lucide-react";
 import { AnnouncementsCarousel } from "@/components/public/announcements-carousel";
 import { AnnouncementTicker } from "@/components/public/announcement-ticker";
+import { DoaLandingTable } from "@/components/public/doa-landing-table";
+import type { DoaDzikirItem } from "@/components/public/doa-dzikir-client";
 import { DonationSection } from "@/components/public/donation-section";
 import { EventsCarousel } from "@/components/public/events-carousel";
+import { FeedbackSection } from "@/components/public/feedback-section";
 import { PostsCarousel } from "@/components/public/posts-carousel";
 import { PrayerTimesSection } from "@/components/public/prayer-times-section";
 import { ScrollReveal } from "@/components/public/scroll-reveal";
 import { WelcomeModal } from "@/components/public/welcome-modal";
+import { ZakatCalculator } from "@/components/public/zakat-calculator";
 import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
 import { getPrayerSchedule } from "@/lib/prayer/schedule";
 import { createClient } from "@/lib/supabase/server";
@@ -26,7 +31,17 @@ export default async function HomePage() {
   const heroBgUrl = logos.find((l) => l.slot_key === "hero_bg")?.public_url;
   const supabase = await createClient();
 
-  const [announcementsRes, eventsRes, postsRes, donationAccountsRes, donationQrisRes, prayerSchedule, welcomePostRes] = await Promise.all([
+  const [
+    announcementsRes,
+    eventsRes,
+    postsRes,
+    donationAccountsRes,
+    donationQrisRes,
+    prayerSchedule,
+    welcomePostRes,
+    feedbacksRes,
+    doaRes,
+  ] = await Promise.all([
     supabase
       .from("announcements")
       .select("id, title, content, ticker_duration, starts_at, ends_at, created_at")
@@ -65,6 +80,19 @@ export default async function HomePage() {
       .order("published_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    settings.feedback_enabled
+      ? supabase
+          .from("feedbacks")
+          .select("id, name, message, created_at")
+          .order("created_at", { ascending: false })
+          .limit(20)
+      : Promise.resolve({ data: [] }),
+    supabase
+      .from("doa_dzikir")
+      .select("id, type, category, title, arabic, latin, translation, source, repeat_count")
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: true }),
   ]);
 
   const todayJakarta = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
@@ -338,6 +366,52 @@ export default async function HomePage() {
             accounts={donationAccountsRes.data ?? []}
             qris={donationQrisRes.data ?? []}
           />
+        </ScrollReveal>
+
+        <ScrollReveal delayMs={80}>
+          <ZakatCalculator />
+        </ScrollReveal>
+
+        {settings.feedback_enabled && (
+          <ScrollReveal delayMs={80}>
+            <FeedbackSection initialItems={feedbacksRes.data ?? []} />
+          </ScrollReveal>
+        )}
+
+        {/* Daftar Urutan Doa & Dzikir */}
+        <ScrollReveal delayMs={80}>
+          <section id="doa-harian" className="space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--border-subtle)] pb-4">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
+                  <BookOpen className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                    Doa &amp; Dzikir Harian
+                  </h2>
+                  <p className="text-sm text-[var(--text-muted)]">
+                    Panduan bacaan doa sehari-hari dan dzikir pilihan
+                  </p>
+                </div>
+              </div>
+              <Link
+                href="/doa"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                <span>Lihat Semua</span>
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+
+            {(doaRes.data ?? []).length > 0 ? (
+              <DoaLandingTable items={(doaRes.data ?? []) as DoaDzikirItem[]} />
+            ) : (
+              <div className="rounded-2xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-secondary)]/40 p-10 text-center text-sm text-[var(--text-muted)]">
+                Belum ada data doa atau dzikir yang diterbitkan.
+              </div>
+            )}
+          </section>
         </ScrollReveal>
       </div>
     </div>
