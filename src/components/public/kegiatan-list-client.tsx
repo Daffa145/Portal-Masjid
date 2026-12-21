@@ -491,7 +491,7 @@ export function KegiatanListClient({
             </div>
 
             {/* Garis Aksen Emas */}
-            <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[var(--accent-gold)] to-transparent opacity-70" />
+            <div aria-hidden="true" className="h-1 w-full bg-[var(--accent-gold)]" />
 
             <div className="space-y-3.5 p-4 sm:space-y-5 sm:p-7">
               <h2

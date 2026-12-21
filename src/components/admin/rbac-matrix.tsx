@@ -67,6 +67,7 @@ const MODULE_LABELS: Record<string, string> = {
   events: "Kegiatan & Kajian",
   gallery: "Galeri Masjid",
   doa: "Doa & Dzikir",
+  prayer: "Jadwal Imam & Khatib",
   settings: "Pengaturan Situs & Profil",
   theme: "Tema & Warna",
   logos: "Logo & Visual",

@@ -418,7 +418,7 @@ export function VisitorChart({
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-secondary)]">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-[var(--accent-primary)] to-[var(--accent-gold)]"
+                        className="h-full rounded-full bg-[var(--accent-gold)]"
                         style={{ width: `${widthPct}%` }}
                       />
                     </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, Menu, Newspaper, X } from "lucide-react";
+import { CalendarDays, ChevronDown, Menu, Mic2, Newspaper, X } from "lucide-react";
 import { SiteLogo } from "@/components/logo/site-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SiteLogoRecord } from "@/lib/logos/resolve";
@@ -34,6 +34,11 @@ const INFO_SUBMENU_META: Record<
     subtitle: "Kabar terkini dan tulisan keumatan",
     icon: Newspaper,
   },
+  "/jadwal-jumat": {
+    title: "Jadwal Imam & Khatib",
+    subtitle: "Petugas Sholat Jumat & tema khutbah",
+    icon: Mic2,
+  },
 };
 
 export function PublicHeader({ mosqueName, logos, navItems }: PublicHeaderProps) {
@@ -46,8 +51,10 @@ export function PublicHeader({ mosqueName, logos, navItems }: PublicHeaderProps)
   const isInfoItem = (item: NavItem) =>
     item.key === "kegiatan" ||
     item.key === "berita" ||
+    item.key === "jadwal_jumat" ||
     item.href === "/kegiatan" ||
-    item.href === "/berita";
+    item.href === "/berita" ||
+    item.href === "/jadwal-jumat";
 
   const { renderedNav, infoChildren } = useMemo(() => {
     const children = navItems.filter(isInfoItem);

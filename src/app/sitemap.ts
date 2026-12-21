@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "",
     "/kegiatan",
     "/berita",
+    "/jadwal-jumat",
     "/galeri",
     "/laporan-keuangan",
     "/profil",

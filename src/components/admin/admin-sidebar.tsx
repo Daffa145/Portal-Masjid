@@ -13,6 +13,7 @@ import {
   Users,
   History,
   BookOpen,
+  Mic2,
 } from "lucide-react";
 import { useAdminPath } from "@/components/admin/admin-path-context";
 import { SiteLogo } from "@/components/logo/site-logo";
@@ -71,6 +72,12 @@ const ADMIN_NAV_ITEMS: NavItem[] = [
     subPath: "/doa",
     icon: BookOpen,
     requiredPermission: PERMISSIONS.DOA_MANAGE,
+  },
+  {
+    label: "Jadwal Imam & Khatib",
+    subPath: "/jadwal-jumat",
+    icon: Mic2,
+    requiredPermission: PERMISSIONS.PRAYER_MANAGE,
   },
   {
     label: "Keuangan",
