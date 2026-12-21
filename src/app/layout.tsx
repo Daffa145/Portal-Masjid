@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { getAllSiteLogos, getSiteSettings } from "@/lib/logos/server";
@@ -72,10 +73,12 @@ export default async function RootLayout({
   return (
     <html lang="id" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <style id="custom-theme-vars" dangerouslySetInnerHTML={{ __html: customThemeCss }} />
       </head>
       <body className={jakarta.className}>
+        <Script id="theme-init" strategy="beforeInteractive">
+          {themeInitScript}
+        </Script>
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

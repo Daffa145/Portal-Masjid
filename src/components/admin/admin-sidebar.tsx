@@ -14,6 +14,7 @@ import {
   History,
   BookOpen,
   Mic2,
+  Tv,
 } from "lucide-react";
 import { useAdminPath } from "@/components/admin/admin-path-context";
 import { SiteLogo } from "@/components/logo/site-logo";
@@ -35,73 +36,103 @@ interface NavItem {
   requiredPermission?: string | string[];
 }
 
-const ADMIN_NAV_ITEMS: NavItem[] = [
+interface NavGroup {
+  title: string;
+  items: NavItem[];
+}
+
+const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
-    label: "Dashboard",
-    subPath: "",
-    icon: LayoutDashboard,
-  },
-  {
-    label: "Pengaturan Situs",
-    subPath: "/settings",
-    icon: Settings,
-    requiredPermission: [
-      PERMISSIONS.SETTINGS_MANAGE,
-      PERMISSIONS.LOGOS_MANAGE,
-      PERMISSIONS.THEME_MANAGE,
-      PERMISSIONS.POSTS_CREATE,
-      PERMISSIONS.ANNOUNCEMENTS_MANAGE,
-      PERMISSIONS.EVENTS_MANAGE,
-      PERMISSIONS.GALLERY_MANAGE,
+    title: "Utama",
+    items: [
+      {
+        label: "Dashboard",
+        subPath: "",
+        icon: LayoutDashboard,
+      },
     ],
   },
   {
-    label: "Menu Navbar",
-    subPath: "/navbar",
-    icon: PanelTop,
-    requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
+    title: "Konten & Ibadah",
+    items: [
+      {
+        label: "Jadwal Imam & Khatib",
+        subPath: "/jadwal-jumat",
+        icon: Mic2,
+        requiredPermission: PERMISSIONS.PRAYER_MANAGE,
+      },
+      {
+        label: "Doa & Dzikir",
+        subPath: "/doa",
+        icon: BookOpen,
+        requiredPermission: PERMISSIONS.DOA_MANAGE,
+      },
+      {
+        label: "Kritik & Saran",
+        subPath: "/feedback",
+        icon: MessageSquareHeart,
+        requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
+      },
+    ],
   },
   {
-    label: "Kritik & Saran",
-    subPath: "/feedback",
-    icon: MessageSquareHeart,
-    requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
+    title: "Keuangan",
+    items: [
+      {
+        label: "Keuangan",
+        subPath: "/keuangan",
+        icon: Wallet,
+        requiredPermission: PERMISSIONS.FINANCE_VIEW,
+      },
+    ],
   },
   {
-    label: "Doa & Dzikir",
-    subPath: "/doa",
-    icon: BookOpen,
-    requiredPermission: PERMISSIONS.DOA_MANAGE,
+    title: "Pengaturan Portal",
+    items: [
+      {
+        label: "Pengaturan Situs",
+        subPath: "/settings",
+        icon: Settings,
+        requiredPermission: [
+          PERMISSIONS.SETTINGS_MANAGE,
+          PERMISSIONS.LOGOS_MANAGE,
+          PERMISSIONS.THEME_MANAGE,
+          PERMISSIONS.POSTS_CREATE,
+          PERMISSIONS.ANNOUNCEMENTS_MANAGE,
+          PERMISSIONS.EVENTS_MANAGE,
+          PERMISSIONS.GALLERY_MANAGE,
+        ],
+      },
+      {
+        label: "Menu Navbar",
+        subPath: "/navbar",
+        icon: PanelTop,
+        requiredPermission: PERMISSIONS.SETTINGS_MANAGE,
+      },
+    ],
   },
   {
-    label: "Jadwal Imam & Khatib",
-    subPath: "/jadwal-jumat",
-    icon: Mic2,
-    requiredPermission: PERMISSIONS.PRAYER_MANAGE,
-  },
-  {
-    label: "Keuangan",
-    subPath: "/keuangan",
-    icon: Wallet,
-    requiredPermission: PERMISSIONS.FINANCE_VIEW,
-  },
-  {
-    label: "Akun Pengurus",
-    subPath: "/users",
-    icon: Users,
-    requiredPermission: PERMISSIONS.USERS_MANAGE,
-  },
-  {
-    label: "Role & Hak Akses",
-    subPath: "/rbac",
-    icon: ShieldCheck,
-    requiredPermission: PERMISSIONS.RBAC_MANAGE,
-  },
-  {
-    label: "Log Aktivitas",
-    subPath: "/logs",
-    icon: History,
-    requiredPermission: [PERMISSIONS.RBAC_MANAGE, PERMISSIONS.USERS_MANAGE],
+    title: "Akses & Keamanan",
+    items: [
+      {
+        label: "Akun Pengurus",
+        subPath: "/users",
+        icon: Users,
+        requiredPermission: PERMISSIONS.USERS_MANAGE,
+      },
+      {
+        label: "Role & Hak Akses",
+        subPath: "/rbac",
+        icon: ShieldCheck,
+        requiredPermission: PERMISSIONS.RBAC_MANAGE,
+      },
+      {
+        label: "Log Aktivitas",
+        subPath: "/logs",
+        icon: History,
+        requiredPermission: [PERMISSIONS.RBAC_MANAGE, PERMISSIONS.USERS_MANAGE],
+      },
+    ],
   },
 ];
 
@@ -116,13 +147,16 @@ export function AdminSidebar({
   const adminPath = useAdminPath();
   const permSet = new Set(permissions);
 
-  const visibleItems = ADMIN_NAV_ITEMS.filter((item) => {
-    if (!item.requiredPermission) return true;
-    const reqs = Array.isArray(item.requiredPermission)
-      ? item.requiredPermission
-      : [item.requiredPermission];
-    return reqs.some((perm) => permSet.has(perm));
-  });
+  const visibleGroups = ADMIN_NAV_GROUPS.map((group) => ({
+    ...group,
+    items: group.items.filter((item) => {
+      if (!item.requiredPermission) return true;
+      const reqs = Array.isArray(item.requiredPermission)
+        ? item.requiredPermission
+        : [item.requiredPermission];
+      return reqs.some((perm) => permSet.has(perm));
+    }),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <aside
@@ -139,42 +173,62 @@ export function AdminSidebar({
         </Link>
       </div>
 
-      <nav className="flex-1 space-y-1 p-3" aria-label="Menu Admin">
-        {visibleItems.map((item) => {
-          const href = adminPath(item.subPath);
-          const isActive =
-            pathname === href ||
-            (item.subPath !== "" &&
-              item.subPath !== "/settings" &&
-              pathname.startsWith(`${href}/`));
-          const Icon = item.icon;
+      <nav className="flex-1 space-y-4 overflow-y-auto p-3" aria-label="Menu Admin">
+        {visibleGroups.map((group, groupIdx) => (
+          <div
+            key={group.title}
+            className={groupIdx > 0 ? "border-t border-[var(--border-subtle)] pt-3" : ""}
+          >
+            <div className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-[var(--accent-gold)]">
+              {group.title}
+            </div>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const href = adminPath(item.subPath);
+                const isActive =
+                  pathname === href ||
+                  (item.subPath !== "" &&
+                    item.subPath !== "/settings" &&
+                    pathname.startsWith(`${href}/`));
+                const Icon = item.icon;
 
-          return (
-            <Link
-              key={href}
-              href={href}
-              onClick={onNavigate}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                isActive
-                  ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"
-                  : "text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={onNavigate}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                      isActive
+                        ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"
+                        : "text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        ))}
       </nav>
 
-      <div className="border-t border-[var(--border-subtle)] p-3">
+      <div className="space-y-1 border-t border-[var(--border-subtle)] p-3">
         <Link
           href="/"
           target="_blank"
-          className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
+          className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-secondary)] hover:text-[var(--text-primary)]"
         >
+          <span>Lihat Portal Publik</span>
           <ExternalLink className="h-3.5 w-3.5" />
-          <span>Lihat Website Publik</span>
+        </Link>
+        <Link
+          href="/tv"
+          target="_blank"
+          className="flex items-center justify-between rounded-lg px-3 py-2 text-xs font-medium text-[var(--accent-gold)] transition-colors hover:bg-[var(--accent-gold-soft)]"
+        >
+          <span>Mode Layar TV (/tv)</span>
+          <Tv className="h-3.5 w-3.5" />
         </Link>
       </div>
     </aside>
