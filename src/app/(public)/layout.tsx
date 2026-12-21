@@ -15,12 +15,12 @@ export default async function PublicLayout({
     getAllSiteLogos(),
     supabase
       .from("site_nav_items")
-      .select("label, href")
+      .select("key, label, href")
       .eq("is_active", true)
       .order("sort_order", { ascending: true }),
   ]);
 
-  const navItems = (navRes.data ?? []) as Array<{ label: string; href: string }>;
+  const navItems = (navRes.data ?? []) as Array<{ key?: string; label: string; href: string }>;
 
   return (
     <div className="flex min-h-screen flex-col">

@@ -9,8 +9,8 @@ import {
   Clock,
   HeartHandshake,
   Newspaper,
-  User,
 } from "lucide-react";
+import { SharePostBar } from "@/components/public/share-post-bar";
 import { resolveLogoWithFallback } from "@/lib/logos/resolve";
 import { getAllSiteLogos, getSiteSettings, requirePublicNavActive } from "@/lib/logos/server";
 import { createClient } from "@/lib/supabase/server";
@@ -132,10 +132,6 @@ export default async function PostDetailPage({
               <Clock className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
               {readMinutes} menit baca
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-card)] px-3.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
-              <User className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-              Admin Masjid
-            </span>
           </div>
 
           <h1 className="mt-5 max-w-4xl text-2xl font-bold leading-snug tracking-tight text-[var(--text-primary)] sm:text-4xl">
@@ -143,7 +139,7 @@ export default async function PostDetailPage({
           </h1>
 
           {post.excerpt && (
-            <div className="mt-5 max-w-3xl rounded-r-xl border-l-4 border-[var(--accent-gold)] bg-[var(--bg-card)]/70 px-4 py-3 text-sm leading-relaxed text-[var(--text-secondary)] shadow-xs sm:text-base">
+            <div className="mt-5 max-w-3xl rounded-r-xl border-l-4 border-[var(--accent-gold)] bg-[var(--bg-card)]/70 px-4 py-3 text-sm font-medium leading-relaxed text-[var(--text-primary)]/90 shadow-xs sm:text-base">
               {post.excerpt}
             </div>
           )}
@@ -174,7 +170,7 @@ export default async function PostDetailPage({
             />
 
             <div className="p-6 sm:p-10">
-              <div className="space-y-5 text-justify text-base leading-[1.85] text-[var(--text-secondary)] sm:text-[17px]">
+              <div className="space-y-5 text-justify text-base leading-[1.85] text-[var(--text-primary)]/95 sm:text-[17px]">
                 {paragraphs.map((para: string, idx: number) => (
                   <p
                     key={idx}
@@ -189,7 +185,14 @@ export default async function PostDetailPage({
                 ))}
               </div>
 
-              <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6">
+              <SharePostBar
+                title={post.title}
+                slug={slug}
+                excerpt={post.excerpt}
+                coverUrl={post.cover_url}
+              />
+
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-6">
                 <div className="flex items-center gap-2 text-xs font-medium text-[var(--text-muted)]">
                   <BookOpen className="h-4 w-4 text-[var(--accent-gold)]" />
                   <span>Diterbitkan oleh Tim Redaksi Masjid</span>

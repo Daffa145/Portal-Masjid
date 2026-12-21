@@ -286,7 +286,7 @@ export function KegiatanListClient({
                 </h2>
 
                 {featuredEvent.description && (
-                  <p className="line-clamp-3 text-sm font-medium leading-relaxed text-[var(--text-primary)]/90">
+                  <p className="line-clamp-3 text-sm leading-relaxed text-[var(--text-secondary)]">
                     {featuredEvent.description}
                   </p>
                 )}
@@ -354,7 +354,7 @@ export function KegiatanListClient({
                         {ev.title}
                       </h3>
                       {ev.description && (
-                        <p className="line-clamp-2 text-xs font-medium leading-relaxed text-[var(--text-primary)]/90">
+                        <p className="line-clamp-2 text-xs leading-relaxed text-[var(--text-secondary)]">
                           {ev.description}
                         </p>
                       )}
@@ -442,24 +442,24 @@ export function KegiatanListClient({
           role="dialog"
           aria-modal="true"
           aria-labelledby="kegiatan-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 backdrop-blur-sm sm:p-4"
           onClick={() => setSelectedEvent(null)}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--accent-gold)]/30 bg-[var(--bg-card)] shadow-2xl"
+            className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--accent-gold)]/30 bg-[var(--bg-card)] shadow-2xl sm:max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setSelectedEvent(null)}
               aria-label="Tutup detail kegiatan"
-              className="absolute right-4 top-4 z-20 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/80"
+              className="absolute right-3 top-3 z-20 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition hover:bg-black/80 sm:right-4 sm:top-4 sm:h-9 sm:w-9"
             >
               <X className="h-4 w-4" />
             </button>
 
             {/* Hero Gambar dengan Overlay & Badge */}
-            <div className="relative h-64 w-full overflow-hidden bg-[#064e3b] sm:h-72">
+            <div className="relative h-44 w-full overflow-hidden bg-[#064e3b] sm:h-72">
               {selectedEvent.image_url ? (
                 <img
                   src={selectedEvent.image_url}
@@ -468,14 +468,14 @@ export function KegiatanListClient({
                 />
               ) : (
                 <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#064e3b] via-[#065f46] to-[#042f24]">
-                  <CalendarDays className="h-16 w-16 text-emerald-200/40" />
+                  <CalendarDays className="h-14 w-14 text-emerald-200/40 sm:h-16 sm:w-16" />
                 </div>
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
 
-              <div className="absolute bottom-4 left-6 right-6 z-10 flex flex-wrap items-center gap-2">
+              <div className="absolute bottom-3 left-4 right-4 z-10 flex flex-wrap items-center gap-1.5 sm:bottom-4 sm:left-6 sm:right-6 sm:gap-2">
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold shadow-sm ${
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold shadow-sm sm:px-3 sm:py-1 sm:text-xs ${
                     new Date(selectedEvent.starts_at).getTime() >= nowMs
                       ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"
                       : "bg-black/65 text-white/90 backdrop-blur-xs"
@@ -484,7 +484,7 @@ export function KegiatanListClient({
                   <Sparkles className="h-3 w-3" />
                   {new Date(selectedEvent.starts_at).getTime() >= nowMs ? "Akan Datang" : "Selesai"}
                 </span>
-                <span className="rounded-full border border-[var(--accent-gold)]/40 bg-black/55 px-3 py-1 text-xs font-medium text-[#f5d08a] backdrop-blur-xs">
+                <span className="rounded-full border border-[var(--accent-gold)]/40 bg-black/55 px-2.5 py-0.5 text-[11px] font-medium text-[#f5d08a] backdrop-blur-xs sm:px-3 sm:py-1 sm:text-xs">
                   {formatEventDate(selectedEvent.starts_at)}
                 </span>
               </div>
@@ -493,38 +493,38 @@ export function KegiatanListClient({
             {/* Garis Aksen Emas */}
             <div className="h-0.5 w-full bg-gradient-to-r from-transparent via-[var(--accent-gold)] to-transparent opacity-70" />
 
-            <div className="space-y-5 p-6 sm:p-7">
+            <div className="space-y-3.5 p-4 sm:space-y-5 sm:p-7">
               <h2
                 id="kegiatan-modal-title"
-                className="text-xl font-bold leading-snug text-[var(--text-primary)] sm:text-2xl"
+                className="text-lg font-bold leading-snug text-[var(--text-primary)] sm:text-2xl"
               >
                 {selectedEvent.title}
               </h2>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-gold-soft)] text-[var(--accent-gold)]">
-                    <Clock className="h-4 w-4" />
+              <div className="grid grid-cols-2 gap-2 sm:gap-3">
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-2.5 sm:gap-3 sm:rounded-2xl sm:p-3.5">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-gold-soft)] text-[var(--accent-gold)] sm:h-9 sm:w-9 sm:rounded-xl">
+                    <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
-                  <div>
-                    <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                      Waktu Pelaksanaan
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)] sm:text-[11px]">
+                      Waktu
                     </div>
-                    <div className="text-xs font-semibold text-[var(--text-primary)]">
+                    <div className="truncate text-[11px] font-semibold text-[var(--text-primary)] sm:text-xs">
                       {formatEventTime(selectedEvent.starts_at, selectedEvent.ends_at)}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-3.5">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
-                    <MapPin className="h-4 w-4" />
+                <div className="flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/60 p-2.5 sm:gap-3 sm:rounded-2xl sm:p-3.5">
+                  <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] sm:h-9 sm:w-9 sm:rounded-xl">
+                    <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                    <div className="text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)] sm:text-[11px]">
                       Lokasi
                     </div>
-                    <div className="truncate text-xs font-semibold text-[var(--text-primary)]">
+                    <div className="truncate text-[11px] font-semibold text-[var(--text-primary)] sm:text-xs">
                       {selectedEvent.location || "Masjid"}
                     </div>
                   </div>
@@ -532,23 +532,23 @@ export function KegiatanListClient({
               </div>
 
               {selectedEvent.description && (
-                <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/40 p-4 sm:p-5">
-                  <p className="whitespace-pre-line text-justify text-sm font-medium leading-relaxed text-[var(--text-primary)]/95">
+                <div className="max-h-28 overflow-y-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)]/40 p-3 sm:max-h-none sm:rounded-2xl sm:p-5">
+                  <p className="whitespace-pre-line text-justify text-xs font-medium leading-relaxed text-[var(--text-primary)]/95 sm:text-sm">
                     {selectedEvent.description}
                   </p>
                 </div>
               )}
 
               {/* Bar Bagikan */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
-                <span className="text-xs font-semibold text-[var(--text-secondary)]">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] pt-3 sm:gap-3 sm:pt-4">
+                <span className="text-[11px] font-semibold text-[var(--text-secondary)] sm:text-xs">
                   Bagikan info kegiatan ini:
                 </span>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={() => handleNativeShare(selectedEvent)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3.5 py-2 text-xs font-semibold text-[var(--accent-primary-foreground)] transition hover:bg-[var(--accent-primary-hover)]"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-primary-foreground)] transition hover:bg-[var(--accent-primary-hover)] sm:px-3.5 sm:py-2"
                   >
                     <Share2 className="h-3.5 w-3.5" />
                     <span>Bagikan</span>
@@ -559,7 +559,7 @@ export function KegiatanListClient({
                     )}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3.5 py-2 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-300"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-600 transition hover:bg-emerald-500/20 dark:text-emerald-300 sm:px-3.5 sm:py-2"
                   >
                     <MessageCircle className="h-3.5 w-3.5" />
                     <span>WhatsApp</span>
@@ -567,7 +567,7 @@ export function KegiatanListClient({
                   <button
                     type="button"
                     onClick={() => handleCopyShareLink(selectedEvent)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--text-primary)] sm:px-3.5 sm:py-2"
                   >
                     {copiedId === selectedEvent.id ? (
                       <>

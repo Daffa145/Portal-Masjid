@@ -51,7 +51,7 @@ export default async function PublicProfilePage() {
             </span>
             <h2 className="text-lg font-bold text-[var(--text-primary)]">Sejarah &amp; Visi</h2>
           </div>
-          <p className="whitespace-pre-line text-base leading-relaxed text-[var(--text-secondary)]">
+          <p className="whitespace-pre-line text-base leading-relaxed text-[var(--text-primary)]/90">
             {page?.content ?? ""}
           </p>
         </section>

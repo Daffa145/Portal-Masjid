@@ -1,7 +1,20 @@
 "use client";
 
 import { useActionState, useEffect, useState, useTransition } from "react";
-import { BookOpen, Pencil, Plus, Save, Search, Sparkles, Trash2, X } from "lucide-react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Pencil,
+  Plus,
+  Save,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
+
+const PAGE_SIZE = 10;
 import { ToggleSwitch } from "@/components/admin/toggle-switch";
 import {
   createDoaAction,
@@ -31,6 +44,7 @@ export function DoaManager({ items }: { items: DoaAdminItem[] }) {
   const [deletingItem, setDeletingItem] = useState<DoaAdminItem | null>(null);
   const [filterType, setFilterType] = useState<"all" | "doa" | "dzikir">("all");
   const [query, setQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
   const [feedback, setFeedback] = useState<DoaActionResult | null>(null);
   const [isDeleting, startDeleteTransition] = useTransition();
 
@@ -71,6 +85,10 @@ export function DoaManager({ items }: { items: DoaAdminItem[] }) {
       item.translation.toLowerCase().includes(trimmed)
     );
   });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paged = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const doaCount = items.filter((i) => i.type === "doa").length;
   const dzikirCount = items.filter((i) => i.type === "dzikir").length;
@@ -175,7 +193,10 @@ export function DoaManager({ items }: { items: DoaAdminItem[] }) {
               <button
                 key={t.key}
                 type="button"
-                onClick={() => setFilterType(t.key)}
+                onClick={() => {
+                  setFilterType(t.key);
+                  setCurrentPage(1);
+                }}
                 className={`rounded-lg px-3 py-1 font-semibold transition ${
                   filterType === t.key
                     ? "bg-[var(--accent-primary)] text-[var(--accent-primary-foreground)]"
@@ -192,12 +213,21 @@ export function DoaManager({ items }: { items: DoaAdminItem[] }) {
             <input
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Cari judul atau kategori..."
               className="w-full bg-transparent text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
             />
             {query && (
-              <button type="button" onClick={() => setQuery("")}>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setCurrentPage(1);
+                }}
+              >
                 <X className="h-3.5 w-3.5 text-[var(--text-muted)]" />
               </button>
             )}
@@ -217,7 +247,7 @@ export function DoaManager({ items }: { items: DoaAdminItem[] }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
-              {filtered.map((item) => (
+              {paged.map((item) => (
                 <tr key={item.id} className="hover:bg-[var(--bg-secondary)]/40">
                   <td className="px-4 py-3.5 font-mono text-xs text-[var(--text-muted)]">
                     #{item.sort_order}
@@ -284,7 +314,7 @@ export function DoaManager({ items }: { items: DoaAdminItem[] }) {
                   </td>
                 </tr>
               ))}
-              {filtered.length === 0 && (
+              {paged.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-5 py-8 text-center text-xs text-[var(--text-muted)]">
                     Belum ada data doa atau dzikir.
@@ -294,6 +324,54 @@ export function DoaManager({ items }: { items: DoaAdminItem[] }) {
             </tbody>
           </table>
         </div>
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] px-5 py-4 text-xs">
+            <span className="text-[var(--text-muted)]">
+              Menampilkan {(safePage - 1) * PAGE_SIZE + 1}&ndash;
+              {Math.min(safePage * PAGE_SIZE, filtered.length)} dari {filtered.length} bacaan
+            </span>
+            <nav aria-label="Pagination doa dan dzikir admin" className="flex items-center gap-1">
+              {safePage > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(safePage - 1)}
+                  aria-label="Halaman sebelumnya"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+              ) : (
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] opacity-50">
+                  <ChevronLeft className="h-4 w-4" />
+                </span>
+              )}
+
+              <span
+                aria-current="page"
+                className="inline-flex h-8 min-w-8 items-center justify-center rounded-lg bg-[var(--accent-primary)] px-2.5 font-medium text-[var(--accent-primary-foreground)]"
+              >
+                {safePage}
+              </span>
+
+              {safePage < totalPages ? (
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(safePage + 1)}
+                  aria-label="Halaman berikutnya"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-primary)] hover:bg-[var(--bg-secondary)]"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              ) : (
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border-subtle)] text-[var(--text-muted)] opacity-50">
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              )}
+            </nav>
+          </div>
+        )}
       </section>
 
       {/* Modal Tambah */}

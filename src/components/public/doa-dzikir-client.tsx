@@ -403,7 +403,7 @@ export function DoaDzikirClient({
                 </p>
               )}
 
-              <p className="text-justify text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="text-justify text-sm font-medium leading-relaxed text-[var(--text-primary)]/95">
                 &ldquo;{selected.translation}&rdquo;
               </p>
 
