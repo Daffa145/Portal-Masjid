@@ -227,6 +227,8 @@ export function TvDisplayClient({
     announcements.length > 0
       ? announcements.map((a) => `${a.title} — ${a.content}`).join("   •   ")
       : `Selamat datang di ${mosqueName}. Mari makmurkan masjid dengan sholat berjamaah.`;
+  // Kecepatan baca siaran TV (~7 karakter/detik, minimal 45 detik agar nyaman dibaca)
+  const marqueeDurationSec = Math.max(45, Math.round(tickerText.length / 7));
 
   return (
     <div className="relative flex min-h-screen flex-col justify-between overflow-x-hidden bg-[#071310] text-white lg:h-screen lg:overflow-hidden">
@@ -479,7 +481,10 @@ export function TvDisplayClient({
           </div>
 
           <div className="relative flex flex-1 overflow-hidden py-2.5">
-            <div className="flex w-max animate-[tv-marquee_28s_linear_infinite] whitespace-nowrap text-xs font-semibold tracking-wide text-emerald-50 sm:text-sm">
+            <div
+              className="flex w-max whitespace-nowrap text-xs font-semibold tracking-wide text-emerald-50 sm:text-sm"
+              style={{ animation: `tv-marquee ${marqueeDurationSec}s linear infinite` }}
+            >
               <span className="px-8">{tickerText}</span>
               <span className="px-8" aria-hidden="true">
                 {tickerText}
