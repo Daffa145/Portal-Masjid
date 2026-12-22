@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarDays, ChevronDown, Menu, Mic2, Newspaper, X } from "lucide-react";
+import { CalendarDays, ChevronDown, Menu, Mic2, Newspaper, Tv, X } from "lucide-react";
 import { SiteLogo } from "@/components/logo/site-logo";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { SiteLogoRecord } from "@/lib/logos/resolve";
@@ -220,6 +220,16 @@ export function PublicHeader({ mosqueName, logos, navItems }: PublicHeaderProps)
         </nav>
 
         <div className="flex items-center gap-2">
+          <Link
+            href="/tv"
+            target="_blank"
+            title="Mode Layar TV Masjid"
+            aria-label="Mode Layar TV Masjid"
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-card)] px-2.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)]"
+          >
+            <Tv className="h-4 w-4" />
+            <span className="hidden lg:inline">Layar TV</span>
+          </Link>
           <ThemeToggle />
           <button
             type="button"
